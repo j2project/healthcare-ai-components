@@ -1,6 +1,6 @@
 {
   "sharedParts": 33,
-  "sharedLines": 1081,
+  "sharedLines": 1097,
   "apps": {
     "care-handoff": {
       "used": [
@@ -66,42 +66,61 @@
       "used": [
         "Badge",
         "Button",
+        "Dialog",
+        "Draft",
         "Evidence",
+        "Facts",
+        "Finish",
         "Heading",
-        "More",
+        "IconTile",
         "Note",
+        "Progress",
         "ReasonDialog",
         "StateMessage",
+        "TextField",
         "Trail",
+        "useClearNotifications",
+        "useFreshPage",
         "useKeepFocus",
         "useNotify",
-        "usePageTitle"
+        "usePageTitle",
+        "useRoute",
+        "useWide"
       ],
-      "icons": 18,
-      "ownComponents": 2,
-      "ownLines": 182
+      "icons": 33,
+      "ownComponents": 21,
+      "ownLines": 949
     },
     "visit-prep": {
       "used": [
         "Badge",
         "Button",
+        "Choices",
         "Dialog",
         "Draft",
-        "Facts",
+        "Finish",
         "Heading",
+        "IconTile",
         "More",
         "Note",
         "Progress",
         "SourceMark",
         "StateMessage",
+        "Tabs",
+        "TextField",
+        "WorkSteps",
+        "useClearNotifications",
+        "useFreshPage",
         "useKeepFocus",
         "useNotify",
         "usePageTitle",
-        "useWide"
+        "useRoute",
+        "useWide",
+        "useWork"
       ],
-      "icons": 11,
-      "ownComponents": 3,
-      "ownLines": 172
+      "icons": 19,
+      "ownComponents": 12,
+      "ownLines": 697
     }
   }
 }
