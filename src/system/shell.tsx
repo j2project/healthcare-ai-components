@@ -50,17 +50,21 @@ export interface ShellProps {
   limits: readonly string[];
   nav?: readonly NavItem[];
   aboutExtra?: ReactNode;
+  /** The line above the header that says what the data is. Change it when the app isn't about health. */
+  notice?: string;
+  /** Where the app's case study is. Use false when there isn't one yet. */
+  caseStudy?: string | false;
   children: ReactNode;
 }
 
-export function Shell({ name, slug, purpose, tryThis, limits, nav, aboutExtra, children }: ShellProps) {
+export function Shell({ name, slug, purpose, tryThis, limits, nav, aboutExtra, notice = 'Demonstration with made-up data. Not for clinical use.', caseStudy = 'https://j2pro.net/portfolio/#/case-study?slug=one-system-five-jobs', children }: ShellProps) {
   const [theme, toggle] = useTheme();
   const [about, setAbout] = useState(false);
   const next = theme === 'dark' ? 'light' : 'dark';
   return (
     <Announcer><Notifications>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to main content</a>
-      <aside className="shell-strip" aria-label="About the data">Demonstration with made-up data. Not for clinical use.</aside>
+      <aside className="shell-strip" aria-label="About the data">{notice}</aside>
       <header className="shell-head">
         <div className="shell-wrap shell-head__in">
           <a className="shell-brand" href="#/"><BrandMark name={slug} /><span><b>{name}</b><small>by j2pro</small></span></a>
@@ -79,7 +83,7 @@ export function Shell({ name, slug, purpose, tryThis, limits, nav, aboutExtra, c
       <footer className="shell-foot">
         <div className="shell-wrap shell-foot__in">
           <p>{name} is a prototype by Julian Gutierrez, built with the J2Pro design system. All people, records and results are made up.</p>
-          <a href="https://j2pro.net/portfolio/#/case-study?slug=one-system-five-jobs"><Icon name="note" size="s" />Case study</a>
+          {caseStudy && <a href={caseStudy}><Icon name="note" size="s" />Case study</a>}
           <a href={`https://github.com/j2project/${slug}`}><Icon name="code" size="s" />Code on GitHub</a>
           <a href="https://j2pro.net/portfolio/"><Icon name="arrowRight" size="s" />j2pro.net</a>
         </div>

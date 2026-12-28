@@ -58,6 +58,18 @@ export function useTip(text: string | undefined) {
   };
 }
 
+/* ---------- One press, one answer ---------- */
+
+/** What the first click landed on. The keyboard counts as a first click too. */
+let pressed: Element | null = null;
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (e.detail < 2) pressed = e.target instanceof Element ? e.target.closest('button, a, input, label, summary, dialog') ?? e.target : null; }, true);
+
+/**
+ * True for the second half of a double-click that began somewhere else.
+ * The first half opened a dialog or swapped a button, and the second half landed on it. Nobody meant to press that.
+ */
+const carriedOver = (e: { detail: number; currentTarget: Element }) => e.detail > 1 && !(pressed && e.currentTarget.contains(pressed));
+
 /* ---------- Buttons ---------- */
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> {
@@ -79,7 +91,7 @@ export function Button({ tip, variant = 'secondary', icon, iconEnd, wide, blocke
         type="button" {...rest} {...t.props}
         className={`j-btn ${wide ? 'j-btn--wide' : ''} ${className}`} data-variant={variant}
         aria-disabled={blocked ? true : undefined}
-        onClick={(e) => { if (blocked) { e.preventDefault(); t.show(e.currentTarget); return; } t.hide(); onClick?.(e); }}
+        onClick={(e) => { if (carriedOver(e)) { e.preventDefault(); return; } if (blocked) { e.preventDefault(); t.show(e.currentTarget); return; } t.hide(); onClick?.(e); }}
       >
         {icon && <Icon name={icon} size="s" />}
         {children}
@@ -267,7 +279,7 @@ export function Dialog({ title, icon, tone = 'plain', open, onClose, footer, chi
   return (
     // The Close button and Escape do the same thing as a click on the backdrop.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-    <dialog className="j-dialog" ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
+    <dialog className="j-dialog" ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }} onClickCapture={(e) => { if (carriedOver(e)) { e.preventDefault(); e.stopPropagation(); } }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
       <div className="j-dialog__head">
         {icon && <IconTile icon={icon} tone={tone} />}
         <h2 id={id}>{title}</h2>
@@ -283,6 +295,9 @@ export function Dialog({ title, icon, tone = 'plain', open, onClose, footer, chi
 
 /* ---------- Fields and reasons ---------- */
 
+/** Read out as soon as it appears. It sits inside the field, because a message outside an open dialog can go unheard. */
+const FieldError = ({ id, text }: { id: string; text: string | undefined }) => (text ? <p className="j-error" id={id} role="alert"><Icon name="stopped" size="s" />{text}</p> : null);
+
 export function TextField({ label, hint, error, value, onChange, multiline, placeholder }: { label: string; hint?: string; error?: string | undefined; value: string; onChange: (v: string) => void; multiline?: boolean; placeholder?: string }) {
   const id = useId();
   const described = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined;
@@ -292,7 +307,7 @@ export function TextField({ label, hint, error, value, onChange, multiline, plac
       <label htmlFor={id}>{label}</label>
       {hint && <p className="small muted" id={`${id}-h`}>{hint}</p>}
       {multiline ? <textarea {...shared} rows={3} onChange={(e) => onChange(e.target.value)} /> : <input {...shared} type="text" autoComplete="off" onChange={(e) => onChange(e.target.value)} />}
-      {error && <p className="j-error" id={`${id}-e`}><Icon name="stopped" size="s" />{error}</p>}
+      <FieldError id={`${id}-e`} text={error} />
     </div>
   );
 }
@@ -310,7 +325,7 @@ export function Choices<K extends string>({ legend, options, value, onChange, er
           </label>
         ))}
       </div>
-      {error && <p className="j-error" id={`${id}-e`}><Icon name="stopped" size="s" />{error}</p>}
+      <FieldError id={`${id}-e`} text={error} />
     </fieldset>
   );
 }

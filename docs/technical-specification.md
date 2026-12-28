@@ -1,6 +1,6 @@
 # Technical specification: Healthcare AI Components
 
-Version 1.0.0. A component library for prototypes on made-up data. Not for clinical use.
+Version 1.1.0. A component library for prototypes on made-up data. Not for clinical use.
 
 ## 1. Purpose and scope
 
@@ -25,6 +25,10 @@ Give healthcare AI screens a shared set of parts with fixed meanings, and show t
 | L9 | Return focus when a dialog closes | Browser tests in the apps |
 | L10 | Meet WCAG 2.2 AA in automated checks on every component page | Browser tests with axe |
 | L11 | Keep a person’s place when a decision removes the button they pressed | Browser tests in the apps |
+| L12 | On a button or in a dialog, ignore the second half of a double-click that began on something else | Unit and browser tests |
+| L13 | Keep a notification’s edge at a contrast of 3 to 1 or more against the footer, in light and dark | Browser tests |
+| L14 | Let an app choose its data notice and its case study link | Unit test |
+| L15 | Announce an error when it appears, and connect it to its field | Unit test |
 
 ## 3. How it’s built
 
@@ -56,7 +60,7 @@ The styles use tokens only, so a color changes in one place.
 
 ## 4. State
 
-Components hold only the state they need, such as an open dialog or a half-written reason. Apps keep their own decisions. Notifications and spoken messages each have one place in the page, so they never talk over each other.
+Components hold only the state they need, such as an open dialog or a half-written reason. Apps keep their own decisions. Notifications and spoken messages each have one place in the page, so they never talk over each other. The library also remembers what the last first click landed on, which is how it recognizes the second half of a double-click.
 
 ## 5. Data
 
@@ -65,7 +69,7 @@ The theme is saved in the browser. The library sends nothing over a network, and
 ## 6. Accessibility
 
 - Dialogs and tooltips use the browser’s own features, so focus and Escape behave as people expect.
-- The page has one polite message area for screen readers.
+- The page has one polite message area for screen readers. An error in a field announces itself, because messages outside an open dialog can go unheard.
 - When a decision removes the button that was pressed, focus moves to the nearest card or message. It never lands on another button, so holding Enter can’t approve two things.
 - Targets are at least 44 px. Source marks inside a sentence are 28 px.
 - High-contrast mode keeps borders where color carried the shape.
@@ -92,7 +96,7 @@ Still to do: a full pass with a screen reader, and a test with people who use as
 | Accessibility | Playwright with axe | Each view in light and dark, on a phone and a laptop |
 | Layout | Playwright | Five widths: no sideways scroll, no clipped text, full-size targets |
 
-GitHub runs the same checks on every push, and publishes the demo only if they pass.
+GitHub runs the same checks on every pull request and every change to `main`, and publishes the demo only if they pass.
 
 ## 9. What a real version would need
 

@@ -4,7 +4,7 @@
 
 React and TypeScript components for screens where AI suggests and a person decides.
 
-**[Try it](https://j2project.github.io/healthcare-ai-components/)** · [Technical specification](docs/technical-specification.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/1.0.0.md)
+**[Try it](https://j2project.github.io/healthcare-ai-components/)** · [Technical specification](docs/technical-specification.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/1.1.0.md)
 
 ![Sixteen components, grouped by what they do for people](docs/images/overview.png)
 
