@@ -1,0 +1,107 @@
+{
+  "sharedParts": 33,
+  "sharedLines": 1081,
+  "apps": {
+    "care-handoff": {
+      "used": [
+        "Badge",
+        "Button",
+        "Choices",
+        "Dialog",
+        "Draft",
+        "Evidence",
+        "Facts",
+        "Finish",
+        "Heading",
+        "IconButton",
+        "More",
+        "Note",
+        "StateMessage",
+        "Steps",
+        "Tabs",
+        "TextField",
+        "WorkSteps",
+        "useClearNotifications",
+        "useKeepFocus",
+        "useNotify",
+        "usePageTitle",
+        "useWide",
+        "useWork"
+      ],
+      "icons": 19,
+      "ownComponents": 10,
+      "ownLines": 745
+    },
+    "claim-review-workbench": {
+      "used": [
+        "Badge",
+        "Button",
+        "Choices",
+        "Dialog",
+        "Evidence",
+        "Finish",
+        "Heading",
+        "IconTile",
+        "More",
+        "Progress",
+        "StateMessage",
+        "Tabs",
+        "TextField",
+        "Trail",
+        "WorkSteps",
+        "useFreshPage",
+        "useKeepFocus",
+        "useNotify",
+        "usePageTitle",
+        "useRoute",
+        "useUndoable",
+        "useWide",
+        "useWork"
+      ],
+      "icons": 21,
+      "ownComponents": 11,
+      "ownLines": 725
+    },
+    "agent-supervision-console": {
+      "used": [
+        "Badge",
+        "Button",
+        "Evidence",
+        "Heading",
+        "More",
+        "Note",
+        "ReasonDialog",
+        "StateMessage",
+        "Trail",
+        "useKeepFocus",
+        "useNotify",
+        "usePageTitle"
+      ],
+      "icons": 18,
+      "ownComponents": 2,
+      "ownLines": 182
+    },
+    "visit-prep": {
+      "used": [
+        "Badge",
+        "Button",
+        "Dialog",
+        "Draft",
+        "Facts",
+        "Heading",
+        "More",
+        "Note",
+        "Progress",
+        "SourceMark",
+        "StateMessage",
+        "useKeepFocus",
+        "useNotify",
+        "usePageTitle",
+        "useWide"
+      ],
+      "icons": 11,
+      "ownComponents": 3,
+      "ownLines": 172
+    }
+  }
+}

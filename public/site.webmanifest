@@ -1,0 +1,23 @@
+{
+  "name": "Healthcare AI Components by j2pro",
+  "short_name": "Healthcare AI Components",
+  "description": "React components for healthcare AI screens: evidence, uncertainty, AI drafts, human decisions and handoffs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f5",
+  "theme_color": "#0b141b",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
