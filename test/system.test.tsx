@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Announcer, Badge, Button, Dialog, Draft, Finish, ICON_NAMES, Icon, MARKS, Notifications, ReasonDialog, Steps, Tabs, WorkSteps, markSvg, useNotify, usePageTitle, useUndoable, useWork } from '../src/system';
+import { Announcer, Badge, Button, Dialog, Draft, Finish, ICON_NAMES, Icon, MARKS, Notifications, ReasonDialog, Shell, Steps, Tabs, WorkSteps, markSvg, useNotify, usePageTitle, useUndoable, useWork } from '../src/system';
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -118,6 +119,71 @@ describe('dialogs', () => {
     const close = vi.fn();
     render(<Dialog open title="About" onClose={close}>Text</Dialog>);
     click('Close'); expect(close).toHaveBeenCalled();
+  });
+});
+
+describe('a double-click', () => {
+  const second = (name: string) => fireEvent.click(screen.getByRole('button', { name }), { detail: 2 });
+  const first = (name: string) => fireEvent.click(screen.getByRole('button', { name }), { detail: 1 });
+  function Swap({ onBack }: { onBack: () => void }) {
+    const [kept, keep] = useState(false);
+    return kept ? <Button key="back" tip="Takes it back" onClick={onBack}>Take back</Button> : <Button key="keep" tip="Keeps it" onClick={() => keep(true)}>Keep</Button>;
+  }
+  it('never presses the button that replaced the first one', () => {
+    const back = vi.fn();
+    render(<Swap onBack={back} />);
+    first('Keep'); second('Take back'); expect(back).not.toHaveBeenCalled();
+    first('Take back'); expect(back).toHaveBeenCalledOnce();
+  });
+  it('never answers a dialog it has just opened', () => {
+    const yes = vi.fn(), close = vi.fn();
+    render(<><Button tip="Asks first">Stop</Button><Dialog open title="Stop it?" onClose={close} footer={<Button tip="Stops it" onClick={yes}>Yes</Button>}><label>Reason<input type="checkbox" /></label></Dialog></>);
+    first('Stop'); second('Yes'); fireEvent.click(screen.getByRole('dialog'), { detail: 2 }); fireEvent.click(screen.getByRole('checkbox'), { detail: 2 });
+    expect(yes).not.toHaveBeenCalled(); expect(close).not.toHaveBeenCalled();
+    expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(false);
+    first('Yes'); expect(yes).toHaveBeenCalledOnce();
+  });
+  it('counts twice on a button that changes its own icon', () => {
+    const change = vi.fn();
+    function Theme() { const [dark, set] = useState(false); return <Button key="theme" tip="Changes it" onClick={() => { change(); set(!dark); }}>{dark ? <i key="sun">Sun</i> : <b key="moon">Moon</b>}</Button>; }
+    render(<Theme />);
+    fireEvent.click(screen.getByText('Moon'), { detail: 1 }); fireEvent.click(screen.getByText('Sun'), { detail: 2 });
+    expect(change).toHaveBeenCalledTimes(2);
+  });
+  it('still counts twice on a button that stays', () => {
+    const more = vi.fn();
+    render(<Button tip="Adds one" onClick={more}>More</Button>);
+    first('More'); second('More'); expect(more).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('an answer that is missing', () => {
+  it('is read out, belongs to its field, and records nothing', () => {
+    const send = vi.fn();
+    render(<ReasonDialog open title="Send this back?" legend="Why?" options={[{ key: 'dose', label: 'The dose is wrong' }]} submit="Send back" onSubmit={send} onClose={() => undefined} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    click('Send back');
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toBe('Choose a reason first.'); expect(send).not.toHaveBeenCalled();
+    expect(screen.getByRole('group', { name: 'Why?' }).getAttribute('aria-describedby')).toBe(alert.id);
+    expect(screen.getByRole('dialog').contains(alert)).toBe(true);
+  });
+});
+
+describe('the page frame', () => {
+  const frame = (more: object) => render(<Shell name="Test" slug="visit-prep" purpose="A test." tryThis={['One']} limits={['Two']} {...more}>Page</Shell>);
+  it('says the data is made up and links to the shared case study, unless told otherwise', () => {
+    frame({});
+    expect(screen.getByText('Demonstration with made-up data. Not for clinical use.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Case study' }).getAttribute('href')).toContain('one-system-five-jobs');
+  });
+  it('lets an app choose its own notice and case study, or none', () => {
+    const { unmount } = frame({ notice: 'Demonstration with made-up orders.', caseStudy: 'https://example.com/story' });
+    expect(screen.getByText('Demonstration with made-up orders.')).toBeTruthy();
+    expect(screen.queryByText(/clinical/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Case study' }).getAttribute('href')).toBe('https://example.com/story');
+    unmount(); frame({ caseStudy: false });
+    expect(screen.queryByRole('link', { name: 'Case study' })).toBeNull();
   });
 });
 
