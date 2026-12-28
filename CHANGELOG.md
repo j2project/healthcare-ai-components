@@ -2,6 +2,30 @@
 
 Notable changes to Healthcare AI Components. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- An app can write its own line about the data, for work that isn’t about health.
+- An app can link to its own case study, or to none.
+
+### Changed
+
+- The Reuse page counts all four prototypes at version 1.0.0. Agent Supervision and Visit Prep still showed their first counts.
+
+### Fixed
+
+- The second half of a double-click no longer presses a `Button` that has just appeared, and no longer closes a `Dialog` that has just opened.
+- A screen reader is told when an answer is missing or wrong. The message was shown, but nothing announced it.
+- Notifications have an edge, so they stand out from the dark footer at the end of a page.
+
+### Known limits
+
+- The four prototypes keep their copy of version 1.0.0 until their next release.
+- Two buttons that take each other’s place still need a different `key`. Without one, React keeps the pressed button and only changes its label.
+- Tabs, source marks, badges, sections that open and plain links don’t have the double-click protection.
+- Very fast clicks on a button that is replaced after each press count once, until the person pauses.
+
 ## [1.0.0] - 2026-12-27
 
 The first release.
