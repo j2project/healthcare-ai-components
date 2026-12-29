@@ -2,6 +2,16 @@
 
 Notable changes to Healthcare AI Components. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-28
+
+### Added
+
+- An opening band with eight of the parts’ drawings on wide screens. The band stays neutral, so the parts bring the color.
+
+### Changed
+
+- The Reuse page counts all four prototypes at version 1.1.0.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added
