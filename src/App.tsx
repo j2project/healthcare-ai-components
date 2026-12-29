@@ -12,9 +12,10 @@ function Overview() {
   const apps = Object.keys(reuse.apps).length;
   return (
     <div className="stack stack--l">
-      <header className="hero">
+      <header className="hero hero--parts">
         <h1>Parts for screens where AI suggests and a person decides</h1>
         <p>React components for healthcare AI. They show evidence, admit doubt, record who decided, and hand work over to people. {apps > 0 && `${apps} working prototypes are built from them.`}</p>
+        <div className="shelf" aria-hidden="true">{GROUPS.flatMap((g) => g.entries).filter((e) => e.tone !== 'plain').slice(0, 8).map((e) => <IconTile key={e.id} icon={e.icon} tone={e.tone} />)}</div>
       </header>
       {GROUPS.map((g) => (
         <section key={g.key} className="stack" aria-labelledby={`g-${g.key}`}>

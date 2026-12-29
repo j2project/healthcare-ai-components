@@ -14,6 +14,7 @@
         "Finish",
         "Heading",
         "IconButton",
+        "IconTile",
         "More",
         "Note",
         "StateMessage",
@@ -30,7 +31,7 @@
       ],
       "icons": 19,
       "ownComponents": 10,
-      "ownLines": 745
+      "ownLines": 762
     },
     "claim-review-workbench": {
       "used": [
@@ -60,7 +61,7 @@
       ],
       "icons": 21,
       "ownComponents": 11,
-      "ownLines": 725
+      "ownLines": 742
     },
     "agent-supervision-console": {
       "used": [
@@ -89,7 +90,7 @@
       ],
       "icons": 33,
       "ownComponents": 21,
-      "ownLines": 949
+      "ownLines": 965
     },
     "visit-prep": {
       "used": [
@@ -119,8 +120,8 @@
         "useWork"
       ],
       "icons": 19,
-      "ownComponents": 12,
-      "ownLines": 697
+      "ownComponents": 13,
+      "ownLines": 723
     }
   }
 }
