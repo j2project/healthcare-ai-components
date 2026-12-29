@@ -4,7 +4,7 @@
 
 React and TypeScript components for screens where AI suggests and a person decides.
 
-**[Try it](https://j2project.github.io/healthcare-ai-components/)** · [Technical specification](docs/technical-specification.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/1.1.0.md)
+**[Try it](https://j2project.github.io/healthcare-ai-components/)** · [Technical specification](docs/technical-specification.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/1.1.1.md)
 
 ![Sixteen components, grouped by what they do for people](docs/images/overview.png)
 
@@ -60,7 +60,7 @@ npm run dev
 ## Limits
 
 - Prototypes use these components. A live product doesn’t yet.
-- The library isn’t on npm. Each app keeps its own copy, and a script checks that the copies match.
+- The library isn’t on npm. Each app keeps its own copy, and a script shows when a copy is out of date.
 - Automated accessibility checks pass, but nobody has gone through it with a screen reader yet.
 - It supports English and left-to-right text only.
 

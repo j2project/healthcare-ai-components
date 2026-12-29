@@ -1,6 +1,6 @@
 # Technical specification: Healthcare AI Components
 
-Version 1.1.0. A component library for prototypes on made-up data. Not for clinical use.
+Version 1.1.1. A component library for prototypes on made-up data. Not for clinical use.
 
 ## 1. Purpose and scope
 

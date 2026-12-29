@@ -31,7 +31,7 @@
       ],
       "icons": 19,
       "ownComponents": 10,
-      "ownLines": 767
+      "ownLines": 768
     },
     "claim-review-workbench": {
       "used": [
@@ -61,7 +61,7 @@
       ],
       "icons": 21,
       "ownComponents": 11,
-      "ownLines": 748
+      "ownLines": 749
     },
     "agent-supervision-console": {
       "used": [
@@ -90,7 +90,7 @@
       ],
       "icons": 33,
       "ownComponents": 21,
-      "ownLines": 969
+      "ownLines": 974
     },
     "visit-prep": {
       "used": [
