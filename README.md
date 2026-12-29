@@ -60,7 +60,7 @@ npm run dev
 ## Limits
 
 - Prototypes use these components. A live product doesn’t yet.
-- The library isn’t on npm. Each app keeps its own copy, and a script checks that the copies match.
+- The library isn’t on npm. Each app keeps its own copy, and a script shows when a copy is out of date.
 - Automated accessibility checks pass, but nobody has gone through it with a screen reader yet.
 - It supports English and left-to-right text only.
 
