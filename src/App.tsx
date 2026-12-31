@@ -137,11 +137,11 @@ function Component({ e }: { e: Entry }) {
             Copy
           </Button>
         </div>
-        {/* Focusable so the keyboard can scroll long lines */}
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
         <pre
           className="code"
           data-scrolls
+          // Focusable so the keyboard can scroll long lines
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           role="region"
           aria-label={`Code for ${e.name}`}
