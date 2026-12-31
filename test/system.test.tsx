@@ -122,7 +122,7 @@ const bell = (undo?: () => void) =>
     </Announcer>,
   );
 const shown = (text: string) =>
-  screen.queryByRole('region', { name: 'Notifications' })?.textContent?.includes(text) ?? false;
+  screen.queryByRole('region', { name: 'Notifications' })?.textContent.includes(text) ?? false;
 
 describe('notifications', () => {
   it('leave by themselves after six seconds', () => {

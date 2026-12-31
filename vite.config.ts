@@ -6,5 +6,14 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   build: { outDir: 'dist', sourcemap: true },
-  test: { environment: 'jsdom', include: ['test/**/*.test.{ts,tsx}'] },
+  test: {
+    environment: 'jsdom',
+    include: ['test/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/system/**/*.{ts,tsx}'],
+      reporter: ['text'],
+      thresholds: { lines: 65, branches: 55 },
+    },
+  },
 });

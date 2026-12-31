@@ -57,7 +57,7 @@ for (const view of VIEWS) {
           if (root.scrollWidth > root.clientWidth)
             out.push(`page scrolls sideways by ${root.scrollWidth - root.clientWidth}px`);
           const say = (el: Element) =>
-            `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}"`;
+            `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent).trim().slice(0, 40)}"`;
           for (const el of document.querySelectorAll(
             'button, a[href], summary, select, input[type="text"], textarea',
           )) {

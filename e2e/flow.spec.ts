@@ -105,7 +105,7 @@ test.describe('with motion on', () => {
     const others = await page.evaluate(
       () =>
         [...document.querySelectorAll('main *')].filter((el) =>
-          /bounce/.test(getComputedStyle(el).animationName),
+          getComputedStyle(el).animationName.includes('bounce'),
         ).length,
     );
     expect(others).toBe(0);
