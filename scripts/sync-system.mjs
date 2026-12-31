@@ -10,23 +10,44 @@ const root = path.resolve(import.meta.dirname, '..');
 const app = path.resolve(process.argv[2] ?? '');
 const check = process.argv.includes('--check');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
-const SHARED = ['tsconfig.json', 'eslint.config.js', 'e2e/quality.spec.ts', '.github/workflows/check.yml', '.gitignore', '.gitattributes', 'LICENSE'];
+const SHARED = [
+  'tsconfig.json',
+  'eslint.config.js',
+  'e2e/quality.spec.ts',
+  '.github/workflows/check.yml',
+  '.gitignore',
+  '.gitattributes',
+  'LICENSE',
+];
 
-const files = fs.readdirSync(path.join(root, 'src/system'), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(root, path.join(e.parentPath, e.name)).replaceAll('\\', '/'));
-const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 16);
+const files = fs
+  .readdirSync(path.join(root, 'src/system'), { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile())
+  .map((e) => path.relative(root, path.join(e.parentPath, e.name)).replaceAll('\\', '/'));
+const hash = (f) =>
+  crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 16);
 const wrong = [];
 const lock = {};
 for (const f of [...files, ...SHARED]) {
   const to = path.join(app, f);
   lock[f] = hash(path.join(root, f));
-  if (check) { if (!fs.existsSync(to) || hash(to) !== lock[f]) wrong.push(f); continue; }
+  if (check) {
+    if (!fs.existsSync(to) || hash(to) !== lock[f]) wrong.push(f);
+    continue;
+  }
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(path.join(root, f), to);
 }
 if (check) {
-  if (wrong.length) { console.error(`Different from the system: ${wrong.join(', ')}`); process.exit(1); }
+  if (wrong.length) {
+    console.error(`Different from the system: ${wrong.join(', ')}`);
+    process.exit(1);
+  }
   console.log(`${path.basename(app)}: ${files.length} system files match version ${version}`);
 } else {
-  fs.writeFileSync(path.join(app, 'src/system/SYSTEM.json'), `${JSON.stringify({ from: 'https://github.com/j2project/healthcare-ai-components', version, files: lock }, null, 2)}\n`);
+  fs.writeFileSync(
+    path.join(app, 'src/system/SYSTEM.json'),
+    `${JSON.stringify({ from: 'https://github.com/j2project/healthcare-ai-components', version, files: lock }, null, 2)}\n`,
+  );
   console.log(`${path.basename(app)}: copied ${files.length} system files, version ${version}`);
 }

@@ -8,11 +8,26 @@ import { MARKS, markSvg } from '../src/system/marks.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const APPS = {
-  'healthcare-ai-components': ['Healthcare AI Components', 'React components for healthcare AI screens: evidence, uncertainty, AI drafts, human decisions and handoffs.'],
-  'care-handoff': ['Care Handoff', 'An AI assistant hands a health plan member to a care coordinator, with nothing to explain twice.'],
-  'claim-review-workbench': ['Claim Review', 'AI points at the lines worth a second look. A person reads the record and decides.'],
-  'agent-supervision-console': ['Agent Supervision', 'One place to see what AI agents are doing, approve what matters and stop them.'],
-  'visit-prep': ['Visit Prep', 'A short summary before a visit, where every sentence shows the record it came from.'],
+  'healthcare-ai-components': [
+    'Healthcare AI Components',
+    'React components for healthcare AI screens: evidence, uncertainty, AI drafts, human decisions and handoffs.',
+  ],
+  'care-handoff': [
+    'Care Handoff',
+    'An AI assistant hands a health plan member to a care coordinator, with nothing to explain twice.',
+  ],
+  'claim-review-workbench': [
+    'Claim Review',
+    'AI points at the lines worth a second look. A person reads the record and decides.',
+  ],
+  'agent-supervision-console': [
+    'Agent Supervision',
+    'One place to see what AI agents are doing, approve what matters and stop them.',
+  ],
+  'visit-prep': [
+    'Visit Prep',
+    'A short summary before a visit, where every sentence shows the record it came from.',
+  ],
 };
 
 const only = process.argv[2];
@@ -27,17 +42,47 @@ for (const [slug, [name, description]] of Object.entries(APPS)) {
 
   const page = await browser.newPage();
   // The phone icon fills its square, because phones cut the corners themselves.
-  for (const [file, size, full] of [['favicon-32.png', 32, false], ['apple-touch-icon.png', 180, true], ['icon-512.png', 512, true]]) {
-    const art = full ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b141b"/><g transform="translate(6.4 6.4) scale(.8)">${MARKS[slug]}</g></svg>` : svg;
+  for (const [file, size, full] of [
+    ['favicon-32.png', 32, false],
+    ['apple-touch-icon.png', 180, true],
+    ['icon-512.png', 512, true],
+  ]) {
+    const art = full
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b141b"/><g transform="translate(6.4 6.4) scale(.8)">${MARKS[slug]}</g></svg>`
+      : svg;
     await page.setViewportSize({ width: size, height: size });
-    await page.setContent(`<style>*{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${art}`);
+    await page.setContent(
+      `<style>*{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${art}`,
+    );
     await page.screenshot({ path: path.join(pub, file), omitBackground: true });
   }
   await page.close();
-  fs.writeFileSync(path.join(pub, 'site.webmanifest'), `${JSON.stringify({ name: `${name} by j2pro`, short_name: name, description, start_url: './', scope: './', display: 'standalone', background_color: '#f3f6f5', theme_color: '#0b141b', icons: [{ src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }, { src: './favicon.svg', sizes: 'any', type: 'image/svg+xml' }] }, null, 2)}\n`);
+  fs.writeFileSync(
+    path.join(pub, 'site.webmanifest'),
+    `${JSON.stringify(
+      {
+        name: `${name} by j2pro`,
+        short_name: name,
+        description,
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#f3f6f5',
+        theme_color: '#0b141b',
+        icons: [
+          { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: './favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
+      },
+      null,
+      2,
+    )}\n`,
+  );
 
   const url = `https://j2project.github.io/${slug}/`;
-  fs.writeFileSync(path.join(app, 'index.html'), `<!doctype html>
+  fs.writeFileSync(
+    path.join(app, 'index.html'),
+    `<!doctype html>
 <html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
@@ -75,7 +120,8 @@ for (const [slug, [name, description]] of Object.entries(APPS)) {
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-`);
+`,
+  );
   console.log(`${slug}: page head, icons and manifest`);
 }
 await browser.close();
