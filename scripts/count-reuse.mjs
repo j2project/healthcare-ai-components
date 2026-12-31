@@ -48,12 +48,13 @@ const parts = new Set(
 const apps = {};
 for (const slug of APPS) {
   const src = path.join(root, '..', slug, 'src');
-  if (!fs.existsSync(path.join(src, 'App.tsx'))) continue;
+  if (!fs.existsSync(path.join(src, 'App.tsx')))
+    throw new Error(`${slug} isn't beside this folder. The site would show one prototype less.`);
   const own = code(src).filter((f) => !f.includes(`${path.sep}system${path.sep}`));
   const text = own.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   const used = [...parts].filter((p) => new RegExp(`<${p}\\b|\\b${p}[(<]`).test(text)).sort();
   const icons = new Set(
-    [...text.matchAll(/icon(?:=|: )["']([a-zA-Z]+)["']|<Icon name="([a-zA-Z]+)"/g)].map(
+    [...text.matchAll(/icon(?:=|: )["']([a-zA-Z]+)["']|<Icon\s+name="([a-zA-Z]+)"/g)].map(
       (m) => m[1] ?? m[2],
     ),
   );

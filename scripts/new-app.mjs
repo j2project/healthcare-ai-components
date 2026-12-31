@@ -1,11 +1,14 @@
-// Sets up an app repo around the system: node scripts/new-app.mjs ../care-handoff "One-line description" 4311
+// Sets up an app repo around the system: node scripts/new-app.mjs ../my-app "One-line description" 4320
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const [dir, description, port] = process.argv.slice(2);
+if (!dir || !description || !port)
+  throw new Error('Give a folder, a sentence and a port: ../my-app "What it does" 4320');
 const app = path.resolve(dir);
+if (fs.existsSync(app)) throw new Error(`${app} is already there. Choose another name.`);
 const slug = path.basename(app);
 const put = (f, text) => {
   const p = path.join(app, f);
@@ -22,20 +25,27 @@ const devDependencies = Object.fromEntries(
 );
 put(
   'package.json',
-  `${JSON.stringify({ ...pkg, name: slug, description, scripts: { ...scripts, preview: `vite preview --port ${port}` }, devDependencies }, null, 2)}\n`,
+  `${JSON.stringify({ ...pkg, name: slug, version: '0.1.0', description, scripts: { ...scripts, preview: `vite preview --port ${port}` }, devDependencies }, null, 2)}\n`,
 );
 put(
   'src/main.tsx',
   `import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { initTheme } from './system';
+import { CrashScreen, initTheme } from './system';
 import './system/system.css';
 import './app.css';
 
 initTheme();
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<StrictMode><App /></StrictMode>);
+if (root)
+  createRoot(root).render(
+    <StrictMode>
+      <CrashScreen>
+        <App />
+      </CrashScreen>
+    </StrictMode>,
+  );
 `,
 );
 for (const f of ['vite.config.ts', 'playwright.config.ts'])
