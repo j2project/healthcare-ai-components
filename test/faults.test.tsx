@@ -218,3 +218,28 @@ describe('copying', () => {
     expect(await copyText('Hello')).toBe(false);
   });
 });
+
+describe('closing a message', () => {
+  const closeFrom = (name: string) => {
+    const dismiss = screen.getByRole('button', { name: 'Dismiss notification' });
+    screen.getByRole('button', { name }).focus();
+    act(() => dismiss.focus());
+    act(() => dismiss.click());
+    wait(500);
+  };
+  it('puts the keyboard back where it was', () => {
+    bells({ Ring: { text: 'Not saved', stay: true } });
+    click('Ring');
+    closeFrom('Ring');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ring' }));
+  });
+  it('doesn’t let a held Enter press what it lands on', () => {
+    bells({ Ring: { text: 'Not saved', stay: true } });
+    click('Ring');
+    closeFrom('Ring');
+    const ring = screen.getByRole('button', { name: 'Ring' });
+    expect(fireEvent.keyDown(ring, { key: 'Enter', repeat: true })).toBe(false);
+    fireEvent.keyUp(ring, { key: 'Enter' });
+    expect(fireEvent.keyDown(ring, { key: 'Enter', repeat: true })).toBe(true);
+  });
+});

@@ -2,6 +2,13 @@
 
 Notable changes to Healthcare AI Components. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The pointer can move onto a tooltip and read it. A tooltip picks a side that covers no other control where there is one, and a click on it closes it.
+- Closing a message with the keyboard puts focus back where it was, not at the top of the page. A held Enter key can’t press what it lands on.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added

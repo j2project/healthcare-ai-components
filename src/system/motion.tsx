@@ -209,7 +209,38 @@ function makeRoom(list: readonly Shown[]): readonly Shown[] {
   return kept;
 }
 
-function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
+/**
+ * Closing a message removes the button that had focus. The keyboard goes back to where it was before.
+ */
+function giveBack(was: HTMLElement | null) {
+  if (was?.isConnected) was.focus({ preventScroll: true });
+  if (!was || document.activeElement !== was)
+    document.getElementById('main')?.focus({ preventScroll: true });
+  // A key still held down must not press what focus has just landed on.
+  const held = (e: KeyboardEvent) => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+  };
+  document.addEventListener('keydown', held, true);
+  document.addEventListener('keyup', () => document.removeEventListener('keydown', held, true), {
+    capture: true,
+    once: true,
+  });
+}
+
+function Toast({
+  n,
+  onGone,
+  fromRef,
+}: {
+  n: Shown;
+  onGone: (id: number) => void;
+  fromRef: { current: HTMLElement | null };
+}) {
+  const item = useRef<HTMLLIElement>(null);
+  const close = () => {
+    if (item.current?.contains(document.activeElement)) giveBack(fromRef.current);
+    onGone(id);
+  };
   const [pointed, setPointed] = useState(false);
   const [focused, setFocused] = useState(false);
   const held = pointed || focused;
@@ -225,12 +256,17 @@ function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
     // Pointing at a notification, or moving focus into it, keeps it open. Nothing here can be clicked except the buttons.
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <li
+      ref={item}
       className="j-toast"
       data-tone={tone}
       data-leaving={n.leaving || undefined}
       onPointerEnter={() => setPointed(true)}
       onPointerLeave={() => setPointed(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => {
+        setFocused(true);
+        const before = e.relatedTarget;
+        if (before instanceof HTMLElement && !before.closest('.j-toasts')) fromRef.current = before;
+      }}
       onBlur={() => setFocused(false)}
     >
       <span className="j-toast__icon">
@@ -246,7 +282,7 @@ function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
             // A message that is leaving is still there for a moment, and a double-click would undo twice.
             if (n.leaving) return;
             n.undo?.();
-            onGone(id);
+            close();
           }}
         >
           Undo
@@ -257,7 +293,7 @@ function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
         icon="close"
         label="Dismiss notification"
         tip="Hides this message. The change stays"
-        onClick={() => onGone(id)}
+        onClick={close}
       />
     </li>
   );
@@ -267,6 +303,8 @@ function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
 export function Notifications({ children }: { children: ReactNode }) {
   const [list, setList] = useState<readonly Shown[]>([]);
   const next = useRef(1);
+  /** Where the keyboard was before it came to a message. */
+  const from = useRef<HTMLElement | null>(null);
   const say = useAnnounce();
   const notify = useCallback(
     (n: Notice) => {
@@ -295,7 +333,7 @@ export function Notifications({ children }: { children: ReactNode }) {
           <section className="j-toasts" aria-label="Notifications">
             <ul>
               {list.map((n) => (
-                <Toast key={n.id} n={n} onGone={gone} />
+                <Toast key={n.id} n={n} onGone={gone} fromRef={from} />
               ))}
             </ul>
           </section>
