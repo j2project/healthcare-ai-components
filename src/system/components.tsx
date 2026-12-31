@@ -44,6 +44,8 @@ function TipLayer({
   useEffect(() => {
     const el = tip.current;
     if (!el) return;
+    // Older browsers and the test page have no popover. The tip still shows there.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     el.showPopover?.();
     const r = anchor.getBoundingClientRect();
     const t = el.getBoundingClientRect();
@@ -631,12 +633,15 @@ export function Dialog({
     const d = ref.current;
     if (!d || !shown) return;
     if (open && !d.open) {
+      // The test page has no showModal or close, so both have a plain way to do the same.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       if (d.showModal) d.showModal();
       else d.setAttribute('open', '');
     }
     if (open)
       return () => {
         if (d.open) {
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           if (d.close) d.close();
           else d.removeAttribute('open');
         }
