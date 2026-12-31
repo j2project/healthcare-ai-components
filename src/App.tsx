@@ -8,6 +8,7 @@ import {
   IconTile,
   Shell,
   TONE_ICON,
+  copyText,
   useFreshPage,
   useNotify,
   usePageTitle,
@@ -80,16 +81,14 @@ function Component({ e }: { e: Entry }) {
   const notify = useNotify();
   const apps = usedBy(e);
   usePageTitle('Healthcare AI Components', e.name);
-  const copy = () => {
-    navigator.clipboard.writeText(e.code).then(
-      () => notify({ tone: 'supported', icon: 'copy', text: 'Code copied.' }),
-      () =>
-        notify({
-          tone: 'stopped',
-          stay: true,
-          text: 'Your browser blocked the copy. Select the code and copy it by hand.',
-        }),
-    );
+  const copy = async () => {
+    if (await copyText(e.code)) notify({ tone: 'supported', icon: 'copy', text: 'Code copied.' });
+    else
+      notify({
+        tone: 'stopped',
+        stay: true,
+        text: 'Your browser blocked the copy. Select the code and copy it by hand.',
+      });
   };
   const { Demo } = e;
   return (
@@ -133,7 +132,11 @@ function Component({ e }: { e: Entry }) {
       <section className="stack" aria-labelledby="code-h">
         <div className="row row--between">
           <h2 id="code-h">Code</h2>
-          <Button icon="copy" tip="Copies this example to your clipboard" onClick={copy}>
+          <Button
+            icon="copy"
+            tip="Copies this example to your clipboard"
+            onClick={() => void copy()}
+          >
             Copy
           </Button>
         </div>

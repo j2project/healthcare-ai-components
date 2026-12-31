@@ -146,6 +146,11 @@ export function Button({
   className = '',
   children,
   onClick,
+  onFocus,
+  onBlur,
+  onPointerEnter,
+  onPointerLeave,
+  'aria-describedby': alsoDescribedBy,
   ...rest
 }: ButtonProps) {
   const t = useTip(blocked || tip);
@@ -154,7 +159,25 @@ export function Button({
       <button
         type="button"
         {...rest}
-        {...t.props}
+        aria-describedby={
+          [t.props['aria-describedby'], alsoDescribedBy].filter(Boolean).join(' ') || undefined
+        }
+        onFocus={(e) => {
+          t.props.onFocus(e);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          t.props.onBlur();
+          onBlur?.(e);
+        }}
+        onPointerEnter={(e) => {
+          t.props.onPointerEnter(e);
+          onPointerEnter?.(e);
+        }}
+        onPointerLeave={(e) => {
+          t.props.onPointerLeave();
+          onPointerLeave?.(e);
+        }}
         className={`j-btn ${wide ? 'j-btn--wide' : ''} ${className}`}
         data-variant={variant}
         aria-disabled={blocked ? true : undefined}
@@ -662,7 +685,8 @@ export function Dialog({
         onClose();
       }}
       onClickCapture={(e) => {
-        if (carriedOver(e)) {
+        // It fades for a moment after it closes. A click that still reaches it must not answer a second time.
+        if (!open || carriedOver(e)) {
           e.preventDefault();
           e.stopPropagation();
         }

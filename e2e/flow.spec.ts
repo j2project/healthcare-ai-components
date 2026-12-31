@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('every component page opens, runs its example and has no detectable accessibility problem', async ({
+test('every component page opens, shows its example and has no detectable accessibility problem', async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -9,10 +9,15 @@ test('every component page opens, runs its example and has no detectable accessi
   const links = await page
     .locator('a.part')
     .evaluateAll((all) => all.map((a) => a.getAttribute('href') ?? ''));
+  const names = await page.locator('a.part strong').allTextContents();
   expect(links).toHaveLength(16);
+  expect(names).toHaveLength(16);
   for (const href of links) {
     await page.goto(`/${href}`);
-    await page.getByRole('heading', { name: 'Try it' }).waitFor();
+    // The heading first, so the page before this one can't be checked by mistake.
+    const name = names[links.indexOf(href)] ?? '';
+    await page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
+    await expect(page.getByRole('heading', { name: 'Try it' })).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${href} ${v.id}`)).toEqual([]);
   }
@@ -30,7 +35,10 @@ test('has its own icon in every size a browser or phone asks for', async ({ page
   for (const href of await page
     .locator('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')
     .evaluateAll((l) => l.map((x) => (x as HTMLLinkElement).href))) {
-    expect((await request.get(href)).status(), href).toBe(200);
+    const answer = await request.get(href);
+    expect(answer.status(), href).toBe(200);
+    // The preview answers a missing file with the page itself, and says 200.
+    expect(answer.headers()['content-type'], href).not.toContain('text/html');
   }
 });
 
@@ -58,6 +66,38 @@ test('the second half of a double-click presses nothing that has only just appea
   // One real click beside it still closes it.
   await page.mouse.click(5, 5);
   await expect(dialog).toBeHidden();
+});
+
+test('Escape closes a dialog and gives focus back to the button that opened it', async ({
+  page,
+}) => {
+  await page.goto('/#/c/dialog');
+  const button = page.getByRole('button', { name: 'Open the record' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+test('pointing at a blocked button changes nothing about how it looks', async ({ page }) => {
+  for (const variant of ['primary', 'secondary', 'quiet', 'danger', 'danger-solid']) {
+    await page.goto('/#/c/button');
+    const button = page.locator('main .j-btn[aria-disabled="true"]').first();
+    await button.evaluate((b, v) => b.setAttribute('data-variant', v), variant);
+    const look = () =>
+      button.evaluate((b) => {
+        const s = getComputedStyle(b);
+        return [s.backgroundColor, s.color, s.borderTopColor];
+      });
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(250); // The color change takes a fifth of a second.
+    const before = await look();
+    await button.hover();
+    await page.waitForTimeout(250);
+    expect(await look(), variant).toEqual(before);
+  }
 });
 
 for (const theme of ['light', 'dark'])

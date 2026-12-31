@@ -4,7 +4,7 @@
 
 React and TypeScript components for screens where AI suggests and a person decides.
 
-**[Try it](https://j2project.github.io/healthcare-ai-components/)** · [Technical specification](docs/technical-specification.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/1.1.1.md)
+**[Try it](https://j2project.github.io/healthcare-ai-components/)** · [Technical specification](docs/technical-specification.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/1.2.0.md)
 
 ![Sixteen components, grouped by what they do for people](docs/images/overview.png)
 
@@ -49,13 +49,15 @@ npm run dev
 
 `npm run storybook` opens the same examples in Storybook.
 
-`npm run check` runs everything: types, lint, unit tests, the build and the browser tests. The browser tests look for WCAG 2.2 AA problems in light and dark, and they check the layout at five widths from 320 to 1440 px. They use the Chrome on your computer.
+`npm run check` runs everything: formatting, types, lint, unit tests, the build and the browser tests. The browser tests look for WCAG 2.2 AA problems in light and dark, and they check the layout at five widths from 320 to 1440 px. They use the Chrome on your computer.
 
 ## Use it in a new app
 
-1. Make a folder beside this one, then run `node scripts/new-app.mjs ../my-app "What it does" 4320`.
-2. Run `npm install` in the new folder and start with `src/App.tsx`.
-3. After a change here, run `node scripts/sync-system.mjs ../my-app` to update its copy.
+1. Draw a mark for the app in `src/system/marks.ts`, and add its name to the table in `scripts/brand-apps.mjs`.
+2. Run `node scripts/new-app.mjs ../my-app "What it does" 4320`. It makes the folder beside this one.
+3. Run `node scripts/brand-apps.mjs my-app`, which makes the page and the icons.
+4. Write `src/App.tsx` and `src/app.css`. Then run `npm install` and `npm run dev` in the new folder.
+5. After a change here, run `node scripts/sync-system.mjs ../my-app` to update its copy.
 
 ## Limits
 

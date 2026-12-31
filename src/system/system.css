@@ -313,14 +313,16 @@ a:hover {
 .j-btn[data-variant='danger-solid']:hover {
   background: color-mix(in srgb, var(--status-alert) 86%, var(--text-primary));
 }
-.j-btn[aria-disabled='true'] {
+.j-btn[aria-disabled='true'],
+.j-btn[aria-disabled='true']:hover {
   background: color-mix(in srgb, var(--surface-muted) 55%, transparent);
   border-color: var(--border-decorative);
   color: var(--text-muted);
   cursor: not-allowed;
   transform: none;
 }
-.j-btn[aria-pressed='true'] {
+.j-btn[aria-pressed='true'],
+.j-btn[aria-pressed='true']:hover {
   background: var(--surface-inverse);
   color: var(--text-inverse);
   border-color: var(--surface-inverse);

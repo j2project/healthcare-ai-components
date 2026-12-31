@@ -9,6 +9,7 @@ const css = fs.readFileSync(src, 'utf8');
 
 /** Returns the {...} body that starts at the first brace after `from`. */
 function block(from) {
+  if (from < 0) throw new Error('This stylesheet has no J2Pro tokens. Nothing was written.');
   const open = css.indexOf('{', from);
   let depth = 0;
   for (let i = open; i < css.length; i++) {
@@ -32,6 +33,9 @@ const tokenCss = css.slice(at, end);
 for (let i = tokenCss.indexOf(':root{'); i !== -1; i = tokenCss.indexOf(':root{', i + 6))
   roots.push(block(at + i));
 const dark = block(css.indexOf('[data-theme="dark"]{'));
+
+if (at < 0 || end < at || roots.length === 0)
+  throw new Error('This stylesheet has no J2Pro tokens. Nothing was written.');
 
 const wanted = roots.map((b) => lines(b));
 fs.writeFileSync(

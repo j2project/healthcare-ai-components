@@ -44,6 +44,13 @@ for (const f of [...files, ...SHARED]) {
   fs.copyFileSync(path.join(root, f), to);
 }
 if (check) {
+  const own = path.join(app, 'src/system');
+  if (fs.existsSync(own))
+    for (const e of fs.readdirSync(own, { recursive: true, withFileTypes: true })) {
+      const f = path.relative(app, path.join(e.parentPath, e.name)).replaceAll('\\', '/');
+      if (e.isFile() && f !== 'src/system/SYSTEM.json' && !(f in lock))
+        wrong.push(`${f} (not part of the system)`);
+    }
   if (wrong.length) {
     console.error(`Different from the system: ${wrong.join(', ')}`);
     process.exit(1);

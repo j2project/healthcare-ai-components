@@ -196,9 +196,23 @@ const ClearContext = createContext<() => void>(() => undefined);
 /** For starting over: old news shouldn't follow someone into a new case. */
 export const useClearNotifications = () => useContext(ClearContext);
 const LIFE = 6000;
+const MOST = 2;
+
+/** Makes room by dropping the oldest plain messages. Undo, problems and the newest message always stay. */
+function makeRoom(list: readonly Shown[]): readonly Shown[] {
+  const kept = [...list];
+  while (kept.length > MOST) {
+    const oldest = kept.findIndex((x, i) => !x.undo && !x.stay && i < kept.length - 1);
+    if (oldest === -1) break;
+    kept.splice(oldest, 1);
+  }
+  return kept;
+}
 
 function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
-  const [held, setHeld] = useState(false);
+  const [pointed, setPointed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const held = pointed || focused;
   const stays = Boolean(n.undo ?? n.stay);
   const { id } = n;
   useEffect(() => {
@@ -214,10 +228,10 @@ function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
       className="j-toast"
       data-tone={tone}
       data-leaving={n.leaving || undefined}
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
+      onPointerEnter={() => setPointed(true)}
+      onPointerLeave={() => setPointed(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       <span className="j-toast__icon">
         <Icon name={n.icon ?? TONE_ICON[tone]} size="s" />
@@ -229,6 +243,8 @@ function Toast({ n, onGone }: { n: Shown; onGone: (id: number) => void }) {
           icon="undo"
           tip="Takes back this change"
           onClick={() => {
+            // A message that is leaving is still there for a moment, and a double-click would undo twice.
+            if (n.leaving) return;
             n.undo?.();
             onGone(id);
           }}
@@ -256,7 +272,11 @@ export function Notifications({ children }: { children: ReactNode }) {
     (n: Notice) => {
       const id = next.current++;
       setList((l) =>
-        [...l.filter((x) => !(n.undo && x.undo) && !x.leaving), { ...n, id }].slice(-2),
+        makeRoom([
+          // A new Undo replaces the last one, and the same problem is shown once.
+          ...l.filter((x) => !(n.undo && x.undo) && !(n.stay && x.text === n.text) && !x.leaving),
+          { ...n, id },
+        ]),
       );
       say(n.undo ? `${n.text} Undo is available.` : n.text);
     },
