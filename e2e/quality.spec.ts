@@ -59,7 +59,7 @@ for (const view of VIEWS) {
           const say = (el: Element) =>
             `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent).trim().slice(0, 40)}"`;
           for (const el of document.querySelectorAll(
-            'button, a[href], summary, select, input[type="text"], textarea',
+            'button, a[href], summary, select, input[type="text"], input:not([type]), textarea, .j-choice',
           )) {
             const r = el.getBoundingClientRect();
             if (r.width === 0 || el.classList.contains('skip')) continue;
@@ -67,7 +67,7 @@ for (const view of VIEWS) {
               ? 24
               : el.matches('.j-badge')
                 ? 32
-                : el.matches('p a, li a')
+                : el.matches('p a, li a') && getComputedStyle(el).display === 'inline'
                   ? 0
                   : 44;
             if (min && (r.height < min - 0.5 || r.width < 24))
