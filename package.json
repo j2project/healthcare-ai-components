@@ -1,6 +1,6 @@
 {
   "name": "healthcare-ai-components",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Accessible React and TypeScript components for healthcare AI screens: evidence, uncertainty, AI drafts, human decisions and handoffs.",

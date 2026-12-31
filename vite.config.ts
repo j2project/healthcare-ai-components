@@ -13,7 +13,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/system/**/*.{ts,tsx}'],
       reporter: ['text'],
-      thresholds: { lines: 65, branches: 55 },
+      thresholds: { lines: 70, branches: 60 },
     },
   },
 });

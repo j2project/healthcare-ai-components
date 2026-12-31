@@ -2,6 +2,37 @@
 
 Notable changes to Healthcare AI Components. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-30
+
+### Added
+
+- `CrashScreen`, for around a whole app. If a screen breaks while it’s being drawn, people get a message and a button instead of an empty page.
+- `copyText`, which copies text and says whether it worked.
+- A contributing guide, a security policy and a pull request template.
+
+### Changed
+
+- Prettier formats every file, and GitHub checks it.
+- The lint rules now use type information, and TypeScript checks optional properties more strictly.
+- GitHub measures how much of the shared code the unit tests run. It fails below 70% of the lines or 60% of the branches.
+- The GitHub workflow names each action by its exact commit.
+
+### Fixed
+
+- A double-click on Undo takes back one change. The second click used to take back the one before it as well.
+- Two newer messages no longer push out one that offers Undo or reports a problem. The same problem is shown once.
+- A notification waits while the keyboard is on it, even when the mouse passes over.
+- A blocked or pressed button keeps its look when someone points at it.
+- A `Button` runs the focus and pointer handlers it’s given, and keeps its own explanation beside another one.
+- The scripts stop with a reason instead of writing a wrong or empty file: for a stylesheet without tokens, a missing prototype, or a folder that already exists.
+- `sync-system --check` finds files that aren’t part of the system.
+
+### Known limits
+
+- The words in a tooltip can’t be reached with the mouse. It closes when the pointer leaves the button.
+- Someone who closes a notification with the keyboard starts again from the top of the page.
+- A few parts, such as the theme switch and the footer, are only covered by the browser tests.
+
 ## [1.1.1] - 2026-12-28
 
 ### Added
