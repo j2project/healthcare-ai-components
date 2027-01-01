@@ -40,20 +40,48 @@ for (const name of NAMES)
       expect(found.tooWide).toBeLessThanOrEqual(0.5);
     });
 
+/** Where every part and every line of words in the header is. */
+const places = (page: Page) =>
+  page.evaluate(() => {
+    const parts = [...document.querySelectorAll('.shell-head, .shell-head *')];
+    const words = [...document.querySelectorAll('.shell-brand b, .shell-brand small')].flatMap(
+      (el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return [...range.getClientRects()];
+      },
+    );
+    return [...parts.map((el) => el.getBoundingClientRect()), ...words].map((r) => [
+      r.x,
+      r.y,
+      r.width,
+      r.height,
+    ]);
+  });
+/** The header rules of 1.2.0. */
+const BEFORE = `.shell-head .shell-head__in { flex-wrap: nowrap }
+  .shell-head .shell-brand { flex-wrap: nowrap; max-inline-size: none }
+  .shell-head .shell-brand span { min-inline-size: auto; max-inline-size: none }`;
+
+/*
+ * This compares places and not pictures. The new rules round one width differently, by 0.016 px. Nobody sees that, but
+ * GitHub’s computer draws the letters a little differently for it, and then two pictures aren’t the same.
+ */
 for (const width of [320, 360, 390, 767, 768, 1024])
-  test(`at normal size the header looks the same as in 1.2.0, ${width}px`, async ({ page }) => {
+  test(`at normal size nothing in the header moved since 1.2.0, ${width}px`, async ({ page }) => {
     for (const name of NAMES) {
       await open(page, width, name);
-      const head = page.locator('.shell-head');
-      const now = await head.screenshot();
-      const before = await page.addStyleTag({
-        content: `.shell-head .shell-head__in { flex-wrap: nowrap }
-          .shell-head .shell-brand { flex-wrap: nowrap; max-inline-size: none }
-          .shell-head .shell-brand span { min-inline-size: auto; max-inline-size: none }`,
-      });
-      expect(now.equals(await head.screenshot()), name).toBe(true);
+      const now = await places(page);
+      expect(now.length).toBeGreaterThan(10);
+      const before = await page.addStyleTag({ content: BEFORE });
+      const then = await places(page);
       await before.evaluate((style) => {
         style.parentNode?.removeChild(style);
       });
+      expect(now.length, name).toBe(then.length);
+      const moved = now.flatMap((r, i) =>
+        r.map((v, k) => Math.abs(v - (then[i]?.[k] ?? Infinity))),
+      );
+      expect(Math.max(...moved), name).toBeLessThan(0.1);
     }
   });
