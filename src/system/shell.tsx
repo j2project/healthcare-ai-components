@@ -164,8 +164,9 @@ export function Shell({
         <footer className="shell-foot">
           <div className="shell-wrap shell-foot__in">
             <p>
-              {name} is a prototype by Julian Gutierrez, built with the J2Pro design system.{' '}
-              {dataNote}
+              {name}
+              {/* One text, as it was: in two parts, the browser moves a letter by a part of a pixel. */}
+              {` is a prototype by Julian Gutierrez, built with the J2Pro design system. ${dataNote}`}
             </p>
             {caseStudy && (
               <a href={caseStudy}>

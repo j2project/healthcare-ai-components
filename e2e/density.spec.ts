@@ -106,6 +106,21 @@ test('R11 in compact, every target keeps its size and every text its size, at fi
   }
 });
 
+test('with text at 200%, the switches and the pairs fit on a phone', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#/pairs');
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    const wide = await page.evaluate(() =>
+      [...document.querySelectorAll('main *')]
+        .filter((el) => el.getBoundingClientRect().right > innerWidth && !el.closest('.vh'))
+        .map((el) => `${el.tagName}.${el.className}: ${el.textContent.slice(0, 40)}`),
+    );
+    expect(wide, `at ${width}px`).toEqual([]);
+  }
+});
+
 test('R14 the site says how many pairs were checked, and what that doesn’t say', async ({
   page,
 }) => {

@@ -132,8 +132,11 @@ export function paintOf(paint: Paint, colors: Colors): Rgba {
   return color;
 }
 
-export const nameOf = (p: Paint): string =>
-  typeof p === 'string' ? p : `${p.share}% ${nameOf(p.of)} and ${100 - p.share}% ${nameOf(p.and)}`;
+export const nameOf = (p: Paint): string => {
+  if (typeof p === 'string') return p;
+  const part = (x: Paint) => (typeof x === 'string' ? x : `(${nameOf(x)})`);
+  return `${p.share}% ${part(p.of)} and ${100 - p.share}% ${part(p.and)}`;
+};
 
 export const titleOf = (p: Pair) => `${nameOf(p.front)} on ${nameOf(p.back)} (${p.use})`;
 
