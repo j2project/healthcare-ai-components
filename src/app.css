@@ -77,6 +77,65 @@
   transform: translateX(3px);
 }
 
+/* Theme and density, beside the example they change. On a phone they stand above the title, and not between
+   the title and the example: an explanation that opens above a button would cover them there. */
+.try {
+  flex-wrap: wrap-reverse;
+}
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.looks__pair {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-3);
+}
+.places h3 {
+  font-size: 1rem;
+}
+.pairs {
+  display: grid;
+  gap: var(--space-2);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+.pair__sample {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+.pair__sample[data-use='large'] {
+  font-size: 1.5rem;
+}
+.pair__sample i {
+  inline-size: 2.75rem;
+  block-size: 1.25rem;
+  border: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+}
+.pair__text {
+  display: grid;
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+.pair__text .num {
+  color: var(--text-muted);
+}
+
 .stage {
   padding: clamp(1.1rem, 0.6rem + 2vw, 2.5rem);
   border: 1px solid var(--border-decorative);
@@ -97,6 +156,7 @@
 }
 .stage .j-tabs {
   justify-self: start;
+  max-inline-size: 100%; /* Without this, three tabs push a narrow page sideways */
 }
 .advice {
   display: grid;
@@ -206,7 +266,7 @@
 /* The first screen opens on a white band, with the parts themselves on a shelf */
 /* The band reaches both edges of the window. A border image does that without making the page scroll sideways. */
 .hero--parts {
-  margin-block-start: calc(-1 * clamp(1.25rem, 0.9rem + 1.4vw, 2.25rem));
+  margin-block-start: calc(-1 * var(--pad-main-start, clamp(1.25rem, 0.9rem + 1.4vw, 2.25rem)));
   padding-block: clamp(1.5rem, 1rem + 2vw, 2.75rem);
   background: var(--app-tint);
   border-image: conic-gradient(var(--app-tint) 0 0) fill 0 / 0 / 0 100vw;

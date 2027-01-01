@@ -158,6 +158,31 @@ describe('the token source', () => {
   });
 });
 
+describe('the compact setting', () => {
+  it('R12 is off for an app that doesn’t ask: no style imports it, and each new name has a value beside it', () => {
+    const styles = read('src/system/system.css');
+    expect(styles).not.toMatch(/@import[^;]*density/);
+    const known = readValues(read('src/system/tokens.css')).light;
+    const compact = read('src/system/density.css');
+    // A plain :root would count in every app that loads the file. This one needs the attribute.
+    expect(compact.match(/^[^/\s].*\{/gm)).toEqual([":root[data-density='compact'] {"]);
+    const names = Object.keys(readValues(compact).compact);
+    expect(names.length).toBeGreaterThan(5);
+    for (const name of names.filter((n) => !(n in known))) {
+      const uses = styles.match(new RegExp(`var\\(${name}\\b.`, 'g')) ?? [];
+      expect(uses.length, `${name} is used`).toBeGreaterThan(0);
+      expect(
+        uses.every((u) => u.endsWith(',')),
+        `${name} has a value beside it`,
+      ).toBe(true);
+    }
+  });
+  it('R11 changes spaces only: no target, no text and no color', () => {
+    const names = Object.keys(readValues(read('src/system/density.css')).compact);
+    expect(names.filter((n) => !/^--(?:space|pad)-/.test(n))).toEqual([]);
+  });
+});
+
 describe('the names for code', () => {
   it('hold what the styles hold, in both themes', () => {
     const { light, dark } = readValues(read('src/system/tokens.css'));

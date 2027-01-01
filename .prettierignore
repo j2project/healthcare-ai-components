@@ -3,11 +3,10 @@ index.html
 public
 src/reuse.json
 src/system/tokens.css
-tokens/released.json
 .storybook/storybook.lock
 package-lock.json
 
 # Written by hand, with their own line breaks
-tokens/*.tokens.json
+tokens/*.json
 tokens/extra.css
 *.md

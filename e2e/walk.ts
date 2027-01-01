@@ -36,8 +36,17 @@ export const PAGES: readonly string[] = [
   ...ENTRIES.map((e) => `c/${e.id}`),
   '',
   'foundations',
+  'pairs',
   'reuse',
 ];
+
+/** On the page with the list, each sample shows a pair because it is listed. That would prove nothing. */
+const SAMPLES: ByEye = {
+  what: 'Samples',
+  selector: '.pair__sample',
+  ownColors: true,
+  question: '',
+};
 
 const CONTROLS = 'a[href], button, input, textarea, summary, [tabindex="0"]';
 
@@ -53,7 +62,7 @@ export interface Seen extends Found {
 export async function walk(page: Page, route: string, byEye: readonly ByEye[], frame: boolean) {
   const all = new Map<string, Seen>();
   const look = async (when: string) => {
-    for (const f of await collect(page, byEye)) {
+    for (const f of await collect(page, [...byEye, SAMPLES])) {
       const key = JSON.stringify([f.kind, f.color, f.layers, f.on, f.unclear && f.what]);
       if (!all.has(key)) all.set(key, { ...f, when: `${route || 'overview'}, ${when}` });
     }

@@ -24,7 +24,8 @@ const check = async (page: Page, theme: Theme) =>
 test('R8 no page paints a pair that isn’t on the list, and every pair on the list is painted somewhere', async ({
   browser,
 }) => {
-  test.setTimeout(240_000);
+  // Twenty pages in two themes, and every control on them.
+  test.setTimeout(360_000);
   expect(PAGES.filter((p) => p.startsWith('c/'))).toHaveLength(16);
   const painted = new Set<string>();
   const questions = new Set<string>();
@@ -128,7 +129,7 @@ test.describe('a fault that was planted', () => {
     ],
     [
       'text that has been moved onto something else',
-      '.back { position: absolute; top: 400px; left: 300px }',
+      '.back { position: absolute; top: 320px; left: 300px }',
       'a.back: lies over another element (now)',
     ],
   ];

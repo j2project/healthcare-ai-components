@@ -18,6 +18,8 @@ import type { NavItem, Tone } from './system';
 import { GROUPS, entryById } from './catalog';
 import type { Entry } from './catalog';
 import reuse from './reuse.json';
+import { LookSwitches } from './look';
+import { Pairs } from './pairs-page';
 
 const APP_NAMES: Record<string, string> = {
   'care-handoff': 'Care Handoff',
@@ -101,7 +103,10 @@ function Component({ e }: { e: Entry }) {
         {e.name}
       </Heading>
       <section className="stack" aria-labelledby="try-h">
-        <h2 id="try-h">Try it</h2>
+        <div className="row row--between try">
+          <h2 id="try-h">Try it</h2>
+          <LookSwitches />
+        </div>
         <div className="stage">
           <Demo />
         </div>
@@ -211,6 +216,10 @@ function Foundations() {
             </li>
           ))}
         </ul>
+        <p>
+          Two colors may only meet if they can be told apart.{' '}
+          <a href="#/pairs">See every pair that was checked</a>.
+        </p>
       </section>
       <section className="stack" aria-labelledby="line-h">
         <h2 id="line-h">The line says who stands behind it</h2>
@@ -307,6 +316,7 @@ function Pages() {
   const e = route.startsWith('c/') ? entryById(route.slice(2)) : undefined;
   if (e) return <Component key={e.id} e={e} />;
   if (route === 'foundations') return <Foundations />;
+  if (route === 'pairs') return <Pairs />;
   if (route === 'reuse') return <Reuse />;
   return <Overview />;
 }
@@ -324,7 +334,7 @@ export function App() {
       href: '#/foundations',
       label: 'Foundations',
       icon: 'swatches',
-      current: route === 'foundations',
+      current: route === 'foundations' || route === 'pairs',
     },
     { href: '#/reuse', label: 'Reuse', icon: 'duplicate', current: route === 'reuse' },
   ];
