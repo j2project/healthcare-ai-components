@@ -1,16 +1,24 @@
 # Technical specification: Healthcare AI Components
 
-Version 1.2.0. A component library for prototypes on made-up data. Not for clinical use.
+Version 1.3.0. A component library for prototypes on made-up data. Not for clinical use.
+
+Status: built, version 1.3.0. December 31, 2026.
+
+How the parts fit together is in the [architecture](architecture.md), and what can go wrong is in the [threat model](threat-model.md).
 
 ## 1. Purpose and scope
 
 Give healthcare AI screens a shared set of parts with fixed meanings, and show that they hold up across different jobs.
 
-**In scope:** the components, tokens, icons and movement rules, the site, Storybook, and the scripts that connect the apps.
+Version 1.3.0 gives the design values one source, proves that colors that meet are readable together, and lets people on the library’s site choose how dense it is. Nothing looks different for an app that doesn’t ask for it.
 
-**Out of scope:** an npm package, charts, data grids, right-to-left layouts, and server rendering.
+**In scope:** the components, tokens, icons and movement rules, the site, Storybook, the token source, the checked list of color pairs, and the scripts that connect the apps.
+
+**Out of scope:** an npm package, charts, data grids, right-to-left layouts, server rendering, a second brand, files for iPhone or Android, and a Tailwind theme.
 
 ## 2. Requirements
+
+### The components
 
 | ID | The components must | Checked by |
 |---|---|---|
@@ -33,25 +41,39 @@ Give healthcare AI screens a shared set of parts with fixed meanings, and show t
 | L17 | Show a message and a way out when a screen breaks | Unit test |
 | L18 | Say whether copying worked | Unit test |
 | L19 | Keep a blocked button’s look when someone points at it | Browser test |
+| L20 | Put the keyboard on a new page’s heading if the app has prepared it, and on the page if not | Unit and browser tests |
+| L21 | Keep the app’s name and the two header buttons apart with text at 200% | Browser test at 320 and 390 px |
+
+### The design values, new in 1.3.0
+
+| ID | The library must | Checked by |
+|---|---|---|
+| R1 | Keep each design value in one place: `tokens/*.tokens.json`, or `tokens/extra.css` for what the format can’t say | Unit tests: no color by hand in a style, and no name in two places |
+| R2 | Produce a `tokens.css` in which every name and value is the same as in 1.2.0. A name that points to another name still does. This test belongs to release 1.3.0. After it, the change report takes over (R13) | Unit test against the names and values of 1.2.0 |
+| R3 | Give the same files for the same source, to the letter, and the same as the three generated files in the repo | Unit test that builds twice and compares all three times |
+| R4 | Stop with the name of the token when a reference points nowhere or in a circle | Unit tests with two broken sources |
+| R5 | Accept only the types and units of the format in the token files. Copy `extra.css` as it is | Unit tests against the format’s rules |
+| R6 | List each pair of colors with one of four uses: text (4.5 to 1), large text (3 to 1), line or symbol that carries meaning (3 to 1), decoration (no limit, but listed with a reason). A pair can name a mix, such as 84% of one token and 16% of another, and the check works it out | Unit tests for the four limits and for the list |
+| R7 | Fail when a listed pair is below its limit in light or dark, and name the pair, the measured value and the limit | Unit tests, two with a planted faint pair |
+| R8 | Fail when a screen uses a pair that isn’t on the list, and when a line of the list is used by no screen. The colors that the browser has computed are compared, also the mixed and the half-transparent ones | Browser test over 20 pages in light and dark, and seven planted faults |
+| R9 | Name what it can’t measure, such as text on a picture, and ask for a look by eye | Browser test with four planted cases |
+| R10 | Offer comfortable and compact beside light and dark, remember the choice, and set it before the page is first drawn | Browser tests |
+| R11 | Keep every target at 44 px or more in the compact setting, with the exceptions of 1.2.0 | Browser test at five widths, unit test |
+| R12 | Work the same as 1.2.0 for an app that sets no density | Unit test, and a full check of Visit Prep with a copy of 1.3.0 at the release |
+| R13 | Show which tokens were added, removed or changed since the last release, with old and new value | Unit tests of `scripts/token-changes.mjs` |
+| R14 | Say on the site how many pairs were checked, and that this isn’t a statement about the whole page | Browser test |
+| R15 | Run every new check inside the commands that exist. The file with the GitHub checks is copied into the apps, and stays as it is | By eye at the release: `check.yml` is compared with the one on `main`. No test does this |
 
 ## 3. How it’s built
 
-React 19, strict TypeScript and Vite, with plain CSS. The only packages the finished app needs are `react` and `react-dom`.
-
-```mermaid
-flowchart LR
-  T[J2Pro site styles] -->|tokens-from-site| K[tokens.css]
-  K --> S[src/system]
-  S --> D[Live examples]
-  D --> W[Site]
-  D --> B[Storybook]
-  S -->|sync-system| A[Four apps, each with a checked copy]
-  A -->|count-reuse| W
-```
+React 19, strict TypeScript and Vite, with plain CSS. The only packages the finished app needs are `react` and `react-dom`. The [architecture](architecture.md) shows how the parts depend on each other.
 
 | File | Job |
 |---|---|
+| `tokens/` | The source of every design value, the list of color pairs, and the values of the last release |
 | `src/system/tokens.css` | Colors, type and spacing. Generated, so don’t edit it by hand |
+| `src/system/tokens.ts` | The same colors with names, for drawings in code. Generated |
+| `src/system/density.css` | The smaller spaces of the compact setting. Generated, and only there for a page that asks |
 | `src/system/system.css` | Component styles. Uses tokens only |
 | `src/system/components.tsx` | Evidence, decisions, fields and dialogs |
 | `src/system/motion.tsx` | Screen changes, AI steps, notifications and finish |
@@ -59,9 +81,48 @@ flowchart LR
 | `src/system/icons.tsx`, `marks.ts` | Icons and app marks |
 | `src/system/crash.tsx`, `clipboard.ts` | The message for a broken page, and copying text |
 | `src/catalog.ts`, `src/demos.tsx` | The advice and live examples, shared by the site and Storybook |
-| `scripts/` | Start an app, copy the system, make icons, count reuse |
+| `src/pairs.ts` | The limits, the math for contrast and mixed colors, and the reading of the list |
+| `src/look.tsx`, `src/pairs-page.tsx` | The switches for theme and density, and the page with the pairs. Only for the library’s site |
+| `scripts/tokens.ts`, `build-tokens.mjs`, `token-changes.mjs`, `check-pairs.mjs`, `tokens-from-site.mjs` | Build the tokens, report changes, measure the pairs, compare with the website |
+| The other `scripts/` | Start an app, copy the system, make icons, count reuse |
 
 The styles use tokens only, so a color changes in one place.
+
+### The source
+
+```json
+{
+  "p": {
+    "teal": {
+      "700": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.0588, 0.4275, 0.3843], "hex": "#0f6d62" } }
+    }
+  }
+}
+```
+
+The place in the file is the name in the styles: `p.teal.700` becomes `--p-teal-700`. So a name has to be right in one place only.
+
+| File | Holds |
+|---|---|
+| `tokens/base.tokens.json` | Raw values, and the type of each meaning |
+| `tokens/parts.tokens.json` | Values of single parts, such as the colors and corners of a button |
+| `tokens/light.tokens.json`, `dark.tokens.json` | What each name means in that theme |
+| `tokens/density.tokens.json` | The few spaces that differ in compact |
+| `tokens/extra.css` | 29 values that the format can’t say, and 30 names that point to them. Kept by hand |
+| `tokens/pairs.json` | Which colors may stand on which, for what, and what needs an eye |
+| `tokens/released.json` | All names and values of the last release, to compare with |
+
+**The format** is that of the Design Tokens Community Group, version 2025.10. **What it can’t say:** sizes may only be in `px` or `rem`, and a curve has four numbers. The library has 29 values outside that: sizes that grow with the screen (`clamp`, `min`), sizes in `em` and `ch`, one spring curve (`linear`), pictures of symbols inside the styles, and the `color-scheme` of each theme. They stand in `extra.css` as they are. A plain replacement in the token file would be a second value for the same thing, and somebody would use it.
+
+**Themes.** The format has its own document for themes, the Resolver module. Style Dictionary says that its support for 2025.10 isn’t complete. So each theme is a file of its own for now.
+
+### The list of pairs
+
+The screens have far more pairs than we expected, because a badge comes in six tones and text stands on four backgrounds. So one line of the list can stand for several pairs: **50 lines name 122 pairs**, and each is measured in light and dark. 32 are text, 30 are lines or symbols with a meaning, and 60 are decoration. No pair is used as large text only, so those are held to the stricter limit.
+
+**Two soft lines**, around cards and around choices and quiet buttons, have a contrast of 1.1 to 2.0 to 1. They only decorate, and the same information is there in another way. The list says so, with the reason, and doesn’t hide them.
+
+**One line is used by no page of the site:** the red button that only apps have. It is measured, and the browser check knows that it can’t see it.
 
 ## 4. State
 
@@ -69,7 +130,7 @@ Components hold only the state they need, such as an open dialog or a half-writt
 
 ## 5. Data
 
-The theme is saved in the browser. The library sends nothing over a network, and its fonts are in the repo.
+The theme is saved in the browser. On the library’s site the density is too. The library sends nothing over a network, and its fonts are in the repo.
 
 ## 6. Accessibility
 
@@ -78,6 +139,8 @@ The theme is saved in the browser. The library sends nothing over a network, and
 - When a decision removes the button that was pressed, focus moves to the nearest card or message. It never lands on another button, so holding Enter can’t approve two things.
 - Targets are at least 44 px. Badges that open an explanation are 32 px, and source marks inside a sentence are 28 px.
 - High-contrast mode keeps borders where color carried the shape.
+- Each pair of colors that meets on the site has a limit for its use, in light and dark. Ten things can’t be calculated, such as soft shadows and the edge of a tooltip over a page. They stand on the site as questions.
+- Compact changes spaces only. Targets and text keep their size.
 
 Still to do: a full pass with a screen reader, and a test with people who use assistive technology.
 
@@ -99,13 +162,24 @@ Still to do: a full pass with a screen reader, and a test with people who use as
 | Components | Vitest | Behavior, wording and timing, with a fake clock. Coverage of `src/system` has a minimum |
 | Whole tasks | Playwright | The main path, keyboard use, focus and page titles |
 | Accessibility | Playwright with axe | Each view in light and dark, on a phone and a laptop |
+| Building the tokens | Vitest | R1 to R5, R11 to R13 |
+| Color pairs | Vitest for the math, Playwright for what is on the screens | R6 to R9 |
+| Switches and the page of pairs | Playwright | R10, R11, R14 |
+| One app | The full check of Visit Prep with a copy of 1.3.0, by hand at the release. Its 48 pictures were the same as with 1.2.0, to the byte | R12 |
 | Layout | Playwright | Five widths: no sideways scroll, no clipped text, full-size targets |
 
 GitHub runs the same checks on every pull request and every change to `main`, and publishes the demo only if they pass.
+
+### What was tried first
+
+1. **Can today’s values make the trip?** `tokens.css` of 1.2.0 was read into the format and built back. No name and no value was different. 29 values can’t be said in the format, which is why `extra.css` exists.
+2. **How many pairs are there?** More than the 80 we had set as a limit for a plain list. So the list got the shape above.
 
 ## 9. What a real version would need
 
 - A published package with a version policy, so apps can upgrade without copying files.
 - Tests with people who use screen readers, magnifiers and speech input.
+- A second product or a second tool that reads the token source. Until then the standard format is preparation.
+- Somebody who decides about a new token, and a time in which an old one goes away.
 - Visual comparison tests, so a style change can’t slip through.
 - A way for other teams to ask for changes and see what was decided.
