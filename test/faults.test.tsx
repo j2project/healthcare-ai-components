@@ -1,6 +1,8 @@
 /** Faults that were found and fixed. Each test failed before its fix. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
+import fs from 'node:fs';
+import { createElement, useState } from 'react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Announcer,
@@ -9,7 +11,9 @@ import {
   Dialog,
   Notifications,
   ReasonDialog,
+  Shell,
   copyText,
+  useFreshPage,
   useNotify,
 } from '../src/system';
 import type { Notice } from '../src/system';
@@ -216,5 +220,287 @@ describe('copying', () => {
     expect(await copyText('Hello')).toBe(false);
     vi.stubGlobal('navigator', {});
     expect(await copyText('Hello')).toBe(false);
+  });
+});
+
+describe('closing a message', () => {
+  const closeFrom = (name: string) => {
+    const dismiss = screen.getByRole('button', { name: 'Dismiss notification' });
+    screen.getByRole('button', { name }).focus();
+    act(() => dismiss.focus());
+    act(() => dismiss.click());
+    wait(500);
+  };
+  it('puts the keyboard back where it was', () => {
+    bells({ Ring: { text: 'Not saved', stay: true } });
+    click('Ring');
+    closeFrom('Ring');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ring' }));
+  });
+  it('doesn’t let a held Enter press what it lands on', () => {
+    bells({ Ring: { text: 'Not saved', stay: true } });
+    click('Ring');
+    closeFrom('Ring');
+    const ring = screen.getByRole('button', { name: 'Ring' });
+    expect(fireEvent.keyDown(ring, { key: 'Enter', repeat: true })).toBe(false);
+    fireEvent.keyUp(ring, { key: 'Enter' });
+    expect(fireEvent.keyDown(ring, { key: 'Enter', repeat: true })).toBe(true);
+  });
+});
+
+describe('the keyboard, when a message closes', () => {
+  const dismiss = () => screen.getByRole('button', { name: 'Dismiss notification' });
+  const withPage = (notices: Record<string, Notice>, more?: ReactNode) =>
+    render(
+      <Announcer>
+        <Notifications>
+          <main id="main" tabIndex={-1}>
+            <Bells notices={notices} />
+            {more}
+          </main>
+        </Notifications>
+      </Announcer>,
+    );
+  const problem: Record<string, Notice> = { Ring: { text: 'Not saved', stay: true } };
+
+  it('goes to the page when the place it came from is gone', () => {
+    withPage(problem, <div id="old" tabIndex={-1} />);
+    click('Ring');
+    const old = document.getElementById('old');
+    act(() => old?.focus());
+    act(() => dismiss().focus());
+    old?.remove();
+    act(() => dismiss().click());
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
+  it('goes back to the page, and not to another button of the message', () => {
+    withPage({ Ring: { text: 'Changed', undo: vi.fn() } });
+    click('Ring');
+    const ring = screen.getByRole('button', { name: 'Ring' });
+    act(() => ring.focus());
+    act(() => screen.getByRole('button', { name: 'Undo' }).focus());
+    act(() => dismiss().focus());
+    act(() => dismiss().click());
+    expect(document.activeElement).toBe(ring);
+  });
+  it('stays where it is when it wasn’t in the message', () => {
+    withPage(problem, <input aria-label="Reason" />);
+    click('Ring');
+    const field = screen.getByRole('textbox');
+    act(() => field.focus());
+    fireEvent.click(dismiss());
+    expect(document.activeElement).toBe(field);
+  });
+  it('doesn’t go to a place from an earlier message', () => {
+    withPage(problem);
+    const ring = screen.getByRole('button', { name: 'Ring' });
+    const blur = () => act(() => (document.activeElement as HTMLElement).blur());
+    click('Ring');
+    act(() => ring.focus());
+    act(() => dismiss().focus());
+    act(() => dismiss().click());
+    wait(500);
+    expect(document.activeElement).toBe(ring);
+    // A click on empty space, then one on the button that closes the message.
+    click('Ring');
+    blur();
+    act(() => dismiss().focus());
+    act(() => dismiss().click());
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
+  it('doesn’t go to a place it has left since, while the message was open', () => {
+    withPage(problem);
+    click('Ring');
+    act(() => screen.getByRole('button', { name: 'Ring' }).focus());
+    act(() => dismiss().focus());
+    act(() => dismiss().blur());
+    act(() => dismiss().focus());
+    act(() => dismiss().click());
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
+  it('still knows the place after a visit to another window', () => {
+    withPage(problem);
+    click('Ring');
+    const ring = screen.getByRole('button', { name: 'Ring' });
+    act(() => ring.focus());
+    act(() => dismiss().focus());
+    const inFront = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    fireEvent.blur(dismiss());
+    inFront.mockReturnValue(true);
+    fireEvent.focus(dismiss());
+    act(() => dismiss().click());
+    expect(document.activeElement).toBe(ring);
+  });
+});
+
+describe('a tooltip', () => {
+  const drawn = () => [...document.querySelectorAll('.j-tip')].map((t) => t.textContent);
+  const two = () =>
+    render(
+      <>
+        <Button tip="Tip one">One</Button>
+        <Button tip="Tip two">Two</Button>
+      </>,
+    );
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('closes at once when another one opens', () => {
+    two();
+    fireEvent.pointerEnter(button('One'));
+    expect(drawn()).toEqual(['Tip one']);
+    fireEvent.pointerLeave(button('One'));
+    fireEvent.pointerEnter(button('Two'));
+    expect(drawn()).toEqual(['Tip two']);
+    // The clock of the first one has nothing left to close.
+    wait(1000);
+    expect(drawn()).toEqual(['Tip two']);
+  });
+  it('closes too when the other one opens for the keyboard', () => {
+    two();
+    fireEvent.pointerEnter(button('One'));
+    act(() => button('Two').focus());
+    expect(drawn()).toEqual(['Tip two']);
+  });
+  it('stays while the pointer is on its way to it, and on it', () => {
+    two();
+    fireEvent.pointerEnter(button('One'));
+    fireEvent.pointerLeave(button('One'));
+    wait(150);
+    fireEvent.pointerEnter(document.querySelector('.j-tip') ?? document.body);
+    wait(1000);
+    expect(drawn()).toEqual(['Tip one']);
+  });
+  it('keeps a click on it from what is around the button', () => {
+    const around = vi.fn();
+    render(createElement('section', { onClick: around }, <Button tip="Tip one">One</Button>));
+    fireEvent.pointerEnter(button('One'));
+    expect(drawn()).toEqual(['Tip one']);
+    fireEvent.click(document.querySelector('.j-tip') ?? document.body);
+    expect(drawn()).toEqual([]);
+    expect(around).not.toHaveBeenCalled();
+  });
+  it('leaves no clock running when its button goes away', () => {
+    const { unmount } = two();
+    fireEvent.pointerEnter(button('One'));
+    fireEvent.pointerLeave(button('One'));
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('going to another page', () => {
+  function Site({ page, heading }: { page: string; heading: boolean }) {
+    useFreshPage(page);
+    return (
+      <main id="main" tabIndex={-1}>
+        <h1 {...(heading ? { tabIndex: -1 } : {})}>{page}</h1>
+      </main>
+    );
+  }
+  const go = (heading: boolean) => {
+    vi.stubGlobal('scrollTo', vi.fn());
+    const { rerender } = render(<Site page="One" heading={heading} />);
+    expect(document.activeElement).toBe(document.body);
+    rerender(<Site page="Two" heading={heading} />);
+  };
+  it('puts the keyboard on the heading, if the heading can take it', () => {
+    go(true);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Two' }));
+  });
+  it('puts it on the page, as before, for an app that hasn’t prepared its heading', () => {
+    go(false);
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
+});
+
+describe('the foot of the page', () => {
+  const foot = (note?: string) => {
+    render(
+      <Shell
+        name="Test"
+        slug="visit-prep"
+        purpose="A test"
+        tryThis={['One']}
+        limits={['One']}
+        {...(note === undefined ? {} : { dataNote: note })}
+      >
+        Text
+      </Shell>,
+    );
+    return screen.getByRole('contentinfo').textContent;
+  };
+  it('says that everything is made up, unless the app says something else', () => {
+    expect(foot()).toContain('All people, records and results are made up.');
+  });
+  it('takes the app’s own words, for a page that somebody brings along', () => {
+    const text = foot('The page you paste stays in this browser.');
+    expect(text).toContain('design system. The page you paste stays in this browser.');
+    expect(text).not.toContain('made up');
+  });
+});
+
+describe('what stays out of a repo', () => {
+  const lines = (file: string) => fs.readFileSync(file, 'utf8').split('\n');
+  it('are secrets and build folders, but not the example of a settings file', () => {
+    const ignored = lines('.gitignore');
+    for (const f of ['.env', '.env.local', '.next', 'next-env.d.ts', '*.tsbuildinfo'])
+      expect(ignored).toContain(f);
+    expect(ignored.filter((l) => /^\.env.*\*|example/.test(l))).toEqual([]);
+  });
+  it('and the lint rules skip what a build writes', () => {
+    const skipped = /globalIgnores\(\[([^\]]*)\]/.exec(
+      fs.readFileSync('eslint.config.js', 'utf8'),
+    )?.[1];
+    for (const f of ['dist', '.next', 'next-env.d.ts']) expect(skipped).toContain(`'${f}'`);
+  });
+});
+
+describe('a tooltip with no free side', () => {
+  const box = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
+  it('covers another control before it covers the one that has the keyboard', () => {
+    const boxes: Record<string, DOMRect> = {
+      Above: box(100, 100, 100, 44),
+      Middle: box(100, 150, 100, 44),
+      Below: box(100, 200, 100, 44),
+      Left: box(0, 150, 95, 44),
+      Right: box(205, 150, 300, 44),
+    };
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.matches('.j-tip')
+        ? box(0, 0, 90, 40)
+        : (boxes[this.textContent] ?? box(0, 0, 0, 0));
+    });
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(600);
+    render(
+      <>
+        {Object.keys(boxes).map((name) => (
+          <Button key={name} tip="Tip">
+            {name}
+          </Button>
+        ))}
+      </>,
+    );
+    const tipOf = (name: string) => {
+      const button = screen.getByRole('button', { name });
+      fireEvent.pointerEnter(button);
+      // The button, its text for screen readers, then the drawn one.
+      const tip = button.nextElementSibling?.nextElementSibling;
+      const top =
+        tip instanceof HTMLElement && tip.matches('.j-tip') ? tip.style.top : 'no tooltip';
+      fireEvent.pointerLeave(button);
+      wait(300);
+      return top;
+    };
+    // Nobody is on the keyboard: above, as always.
+    expect(tipOf('Middle')).toBe('102px');
+    // The keyboard is on the one above, so the tooltip goes below.
+    act(() => screen.getByRole('button', { name: 'Above' }).focus());
+    expect(tipOf('Middle')).toBe('202px');
+    act(() => screen.getByRole('button', { name: 'Below' }).focus());
+    expect(tipOf('Middle')).toBe('102px');
   });
 });

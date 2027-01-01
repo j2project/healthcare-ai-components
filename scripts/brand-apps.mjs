@@ -30,6 +30,11 @@ const APPS = {
   ],
 };
 
+// Only the library's own site has a switch for density. Like the theme, it is set before the page is first drawn.
+const LIBRARY = 'healthcare-ai-components';
+const DENSITY = `
+    <script>try { if (localStorage.getItem('j2pro-components-density') === 'compact') document.documentElement.dataset.density = 'compact'; } catch { /* comfortable is the default */ }</script>`;
+
 const only = process.argv[2];
 const browser = await chromium.launch(process.env.CI ? {} : { channel: 'chrome' });
 for (const [slug, [name, description]] of Object.entries(APPS)) {
@@ -102,7 +107,7 @@ for (const [slug, [name, description]] of Object.entries(APPS)) {
     <meta property="og:image" content="${url}share.png" />
     <meta property="og:image:alt" content="${name}, a prototype by j2pro" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>try { if (localStorage.getItem('j2pro-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* light is the default */ }</script>
+    <script>try { if (localStorage.getItem('j2pro-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* light is the default */ }</script>${slug === LIBRARY ? DENSITY : ''}
     <style>
       /* First-load screen. It waits 0.4 seconds, so on a normal connection nobody sees it. */
       body { margin: 0; background: #f3f6f5; }

@@ -1,0 +1,73 @@
+{
+  "surface": {
+    "$type": "color",
+    "$description": "What things lie on, from the page up to a dialog",
+    "base": { "$value": "{p.mist.50}" },
+    "raised": { "$value": "{p.white}" },
+    "overlay": { "$value": "{p.white}" },
+    "muted": { "$value": "{p.mist.100}" },
+    "sunken": { "$value": "{p.mist.200}" },
+    "inverse": { "$value": "{p.navy.950}" },
+    "scrim": { "$value": "{p.shade.3}" },
+    "chapter": { "$value": "{p.navy.950}" }
+  },
+  "text": {
+    "$type": "color",
+    "$description": "Words, from the loudest to the quietest",
+    "primary": { "$value": "{p.ink.950}" },
+    "secondary": { "$value": "{p.ink.700}" },
+    "muted": { "$value": "{p.ink.500}" },
+    "inverse": { "$value": "{p.mist.50}" },
+    "on-chapter": { "$value": "{p.mist.50}" },
+    "on-chapter-muted": { "$value": "{p.steel.300}" }
+  },
+  "link-on-chapter": { "$type": "color", "$value": "{p.teal.400}" },
+  "border": {
+    "$type": "color",
+    "$description": "subtle and decorative only decorate. structural carries a meaning, such as the edge of a field",
+    "subtle": { "$value": "{p.mist.250}" },
+    "decorative": { "$value": "{p.mist.300}" },
+    "structural": { "$value": "{p.ink.400}" },
+    "chapter": { "$value": "{p.steel.700}" }
+  },
+  "interactive": {
+    "$type": "color",
+    "$description": "Links, main actions of the website, and the ring around what has the keyboard",
+    "default": { "$value": "{p.teal.700}" },
+    "hover": { "$value": "{p.teal.800}" },
+    "active": { "$value": "{p.teal.900}" },
+    "on": { "$value": "{p.white}" },
+    "focus": { "$value": "{p.amber.700}" },
+    "focus-on-chapter": { "$value": "{p.amber.400}" },
+    "disabled": { "$value": "{p.mist.200}" },
+    "disabled-text": { "$value": "{p.ink.300}" }
+  },
+  "link": { "$type": "color", "$value": "{p.teal.700}" },
+  "link-hover": { "$type": "color", "$value": "{p.teal.800}" },
+  "evidence": {
+    "$type": "color",
+    "$description": "Teal means the evidence is there, and nothing else. Amber asks for a closer look, indigo is a person, violet grey is over",
+    "confirmed": { "$value": "{p.teal.700}" },
+    "confirmed-bg": { "$value": "{p.teal-tint.l}" },
+    "provisional": { "$value": "{p.amber.700}" },
+    "provisional-bg": { "$value": "{p.amber-tint.l}" },
+    "framework": { "$value": "{p.indigo.700}" },
+    "framework-bg": { "$value": "{p.indigo-tint.l}" },
+    "superseded": { "$value": "{p.violet-grey.700}" },
+    "superseded-bg": { "$value": "{p.violet-grey-tint.l}" }
+  },
+  "status": {
+    "$type": "color",
+    "$description": "Rose: wrong, urgent or stopped",
+    "alert": { "$value": "{p.rose.700}" },
+    "alert-bg": { "$value": "{p.rose-tint.l}" },
+    "live": { "$value": "{p.teal.700}" }
+  },
+  "accent-line": { "$type": "color", "$value": "{p.teal.600}" },
+  "shadow": {
+    "$type": "shadow",
+    "rest": { "$value": { "color": "{p.shade.1}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } },
+    "lift": { "$value": [{ "color": "{p.shade.1}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }, { "color": "{p.shade.2}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 12, "unit": "px" }, "blur": { "value": 28, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }] },
+    "overlay": { "$value": [{ "color": "{p.shade.2}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 24, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }, { "color": "{p.shade.2}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 32, "unit": "px" }, "blur": { "value": 64, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }] }
+  }
+}

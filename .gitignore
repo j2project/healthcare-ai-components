@@ -5,4 +5,9 @@ coverage
 test-results
 playwright-report
 *.log
+.env
+.env.local
+.next
+next-env.d.ts
+*.tsbuildinfo
 .DS_Store

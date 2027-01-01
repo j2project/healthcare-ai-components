@@ -6,3 +6,4 @@ export * from './marks';
 export * from './motion';
 export * from './shell';
 export { useUndoable } from './useUndoable';
+export * from './tokens';

@@ -1,6 +1,6 @@
 {
   "name": "healthcare-ai-components",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "Accessible React and TypeScript components for healthcare AI screens: evidence, uncertainty, AI drafts, human decisions and handoffs.",
@@ -17,6 +17,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "tokens": "node scripts/build-tokens.mjs",
+    "tokens:changes": "node scripts/token-changes.mjs",
+    "pairs": "node scripts/check-pairs.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o dist-storybook",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run test:e2e"
@@ -44,6 +47,7 @@
     "jsdom": "^31.3.0",
     "prettier": "3.10.3",
     "storybook": "^11.1.0",
+    "style-dictionary": "5.8.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.6",

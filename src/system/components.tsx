@@ -30,15 +30,68 @@ export const TONE_ICON: Record<Tone, IconName> = {
 
 /* ---------- Tooltip ---------- */
 
-/** The drawn tooltip. It uses the top layer, so nothing can clip it, and closes with Escape or a scroll. */
+const CONTROLS = 'button, a[href], input, select, textarea, summary';
+const GAP = 8;
+/** How long a pointer has to get from a control onto its tooltip. */
+const LINGER = 200;
+
+/**
+ * Above if it can be. Otherwise the first side of the control that covers no other one.
+ * With no such side, it may cover a control, but not the one that has the keyboard.
+ */
+function placeFor(anchor: HTMLElement, tip: DOMRect) {
+  const r = anchor.getBoundingClientRect();
+  const width = document.documentElement.clientWidth;
+  const x = Math.max(8, Math.min(r.left + r.width / 2 - tip.width / 2, width - tip.width - 8));
+  const y = r.top + r.height / 2 - tip.height / 2;
+  const above = { top: r.top - tip.height - GAP, left: x };
+  const below = { top: r.bottom + GAP, left: x };
+  const sides = [
+    above,
+    below,
+    { top: y, left: r.right + GAP },
+    { top: y, left: r.left - tip.width - GAP },
+  ];
+  const others = [...document.querySelectorAll(CONTROLS)]
+    .filter((c) => c !== anchor)
+    .map((c) => c.getBoundingClientRect())
+    .filter((b) => b.width > 0);
+  type Place = (typeof sides)[number];
+  const fits = (p: Place) =>
+    p.top >= 4 &&
+    p.left >= 4 &&
+    p.top + tip.height <= window.innerHeight - 4 &&
+    p.left + tip.width <= width - 4;
+  const covers = (p: Place, b: DOMRect) =>
+    b.left < p.left + tip.width &&
+    b.right > p.left &&
+    b.top < p.top + tip.height &&
+    b.bottom > p.top;
+  const free = sides.find((p) => fits(p) && !others.some((b) => covers(p, b)));
+  if (free) return free;
+  const usual = above.top < 4 ? below : above;
+  const active = document.activeElement;
+  if (!active || active === anchor || !active.matches(CONTROLS)) return usual;
+  const busy = active.getBoundingClientRect();
+  return covers(usual, busy) ? (sides.find((p) => fits(p) && !covers(p, busy)) ?? usual) : usual;
+}
+
+/**
+ * The drawn tooltip. It uses the top layer, so nothing can clip it. The pointer can move onto it,
+ * and it closes on leaving, on Escape, on a scroll, on a click, or when another one opens.
+ */
 function TipLayer({
   anchor,
   text,
   onClose,
+  onStay,
+  onLeave,
 }: {
   anchor: HTMLElement;
   text: string;
   onClose: () => void;
+  onStay: () => void;
+  onLeave: () => void;
 }) {
   const tip = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -47,11 +100,9 @@ function TipLayer({
     // Older browsers and the test page have no popover. The tip still shows there.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     el.showPopover?.();
-    const r = anchor.getBoundingClientRect();
-    const t = el.getBoundingClientRect();
-    const noRoomAbove = r.top - t.height - 8 < 4;
-    el.style.top = `${noRoomAbove ? r.bottom + 8 : r.top - t.height - 8}px`;
-    el.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - t.width / 2, document.documentElement.clientWidth - t.width - 8))}px`;
+    const at = placeFor(anchor, el.getBoundingClientRect());
+    el.style.top = `${at.top}px`;
+    el.style.left = `${at.left}px`;
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -63,27 +114,63 @@ function TipLayer({
     };
   }, [anchor, onClose]);
   return (
-    <span ref={tip} popover="manual" className="j-tip" aria-hidden="true">
+    <span
+      ref={tip}
+      popover="manual"
+      className="j-tip"
+      aria-hidden="true"
+      onPointerEnter={onStay}
+      onPointerLeave={onLeave}
+      // Focus stays on the control, and the click goes no further than the tooltip.
+      onPointerDown={(e) => e.preventDefault()}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }}
+    >
       {text}
     </span>
   );
 }
 
+/** Closes the tooltip that opened last. There is one at a time, so two never lie on each other. */
+let closeOpenTip: (() => void) | null = null;
+
 /** Shows on hover and keyboard focus. The text is always in the page for screen readers, and drawn only while open. */
 export function useTip(text: string | undefined) {
   const id = useId();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const hide = useCallback(() => setAnchor(null), []);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const stay = useCallback(() => clearTimeout(timer.current), []);
+  const hide = useCallback(() => {
+    stay();
+    setAnchor(null);
+  }, [stay]);
+  const show = useCallback(
+    (el: HTMLElement) => {
+      if (closeOpenTip !== hide) closeOpenTip?.();
+      closeOpenTip = hide;
+      stay();
+      setAnchor(el);
+    },
+    [stay, hide],
+  );
+  const leave = useCallback(() => {
+    stay();
+    timer.current = setTimeout(hide, LINGER);
+  }, [stay, hide]);
+  useEffect(() => hide, [hide]);
   return {
-    show: (el: HTMLElement) => setAnchor(el),
+    show,
     hide,
     props: {
       onPointerEnter: (e: { pointerType: string; currentTarget: HTMLElement }) => {
-        if (e.pointerType !== 'touch') setAnchor(e.currentTarget);
+        if (e.pointerType !== 'touch') show(e.currentTarget);
       },
-      onPointerLeave: hide,
+      onPointerLeave: leave,
       onFocus: (e: { currentTarget: HTMLElement }) => {
-        if (e.currentTarget.matches(':focus-visible')) setAnchor(e.currentTarget);
+        if (e.currentTarget.matches(':focus-visible')) show(e.currentTarget);
       },
       onBlur: hide,
       'aria-describedby': text ? id : undefined,
@@ -93,7 +180,9 @@ export function useTip(text: string | undefined) {
         <span id={id} hidden>
           {text}
         </span>
-        {anchor && <TipLayer anchor={anchor} text={text} onClose={hide} />}
+        {anchor && (
+          <TipLayer anchor={anchor} text={text} onClose={hide} onStay={stay} onLeave={leave} />
+        )}
       </>
     ) : null,
   };
@@ -416,6 +505,7 @@ export function Heading({
   tile,
   sub,
   id,
+  tabIndex,
   children,
 }: {
   level: 1 | 2 | 3;
@@ -424,6 +514,8 @@ export function Heading({
   /** Puts the drawing on a tinted tile. */ tile?: boolean;
   sub?: ReactNode;
   id?: string;
+  /** Lets focus arrive here when the page changes. See useFreshPage. */
+  tabIndex?: -1;
   children: ReactNode;
 }) {
   const H = `h${level}` as const;
@@ -436,7 +528,9 @@ export function Heading({
           <Icon name={icon} size={level === 3 ? 'm' : 'l'} />
         ))}
       <div>
-        <H id={id}>{children}</H>
+        <H id={id} tabIndex={tabIndex}>
+          {children}
+        </H>
         {sub && <p className="small muted">{sub}</p>}
       </div>
     </div>

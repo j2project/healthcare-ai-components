@@ -7,4 +7,6 @@ src/system/tokens.css
 package-lock.json
 
 # Written by hand, with their own line breaks
+tokens/*.json
+tokens/extra.css
 *.md

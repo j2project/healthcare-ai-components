@@ -23,7 +23,10 @@ const lines = (files) =>
     0,
   );
 
-const system = code(path.join(root, 'src/system')).filter((f) => !f.endsWith('tokens.css'));
+// The generated files hold design values, and no code of the system.
+const system = code(path.join(root, 'src/system')).filter(
+  (f) => !/(?:tokens\.(?:css|ts)|density\.css)$/.test(f),
+);
 // Components and hooks are the reusable parts. Types, constants and small helpers are left out of the count.
 const HELPERS = new Set([
   'useTip',

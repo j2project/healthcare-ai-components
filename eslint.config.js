@@ -5,7 +5,15 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist', 'dist-storybook', 'coverage', 'test-results', 'playwright-report']),
+  globalIgnores([
+    'dist',
+    'dist-storybook',
+    'coverage',
+    'test-results',
+    'playwright-report',
+    '.next',
+    'next-env.d.ts',
+  ]),
   js.configs.recommended,
   {
     // These rules ask TypeScript what each value really is.

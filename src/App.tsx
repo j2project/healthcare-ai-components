@@ -18,6 +18,8 @@ import type { NavItem, Tone } from './system';
 import { GROUPS, entryById } from './catalog';
 import type { Entry } from './catalog';
 import reuse from './reuse.json';
+import { LookSwitches } from './look';
+import { Pairs } from './pairs-page';
 
 const APP_NAMES: Record<string, string> = {
   'care-handoff': 'Care Handoff',
@@ -36,7 +38,7 @@ function Overview() {
   return (
     <div className="stack stack--l">
       <header className="hero hero--parts">
-        <h1>Parts for screens where AI suggests and a person decides</h1>
+        <h1 tabIndex={-1}>Parts for screens where AI suggests and a person decides</h1>
         <p>
           React components for healthcare AI. They show evidence, admit doubt, record who decided,
           and hand work over to people.{' '}
@@ -97,11 +99,14 @@ function Component({ e }: { e: Entry }) {
         <Icon name="arrowLeft" size="s" />
         All components
       </a>
-      <Heading level={1} tile icon={e.icon} tone={e.tone} sub={e.does}>
+      <Heading level={1} tabIndex={-1} tile icon={e.icon} tone={e.tone} sub={e.does}>
         {e.name}
       </Heading>
       <section className="stack" aria-labelledby="try-h">
-        <h2 id="try-h">Try it</h2>
+        <div className="row row--between try">
+          <h2 id="try-h">Try it</h2>
+          <LookSwitches />
+        </div>
         <div className="stage">
           <Demo />
         </div>
@@ -191,7 +196,7 @@ function Foundations() {
   return (
     <div className="stack stack--l">
       <header className="hero">
-        <h1>One meaning for each color, line and movement</h1>
+        <h1 tabIndex={-1}>One meaning for each color, line and movement</h1>
         <p>
           These rules hold in every prototype, so someone who learns one screen can read the next.
         </p>
@@ -211,6 +216,10 @@ function Foundations() {
             </li>
           ))}
         </ul>
+        <p>
+          Two colors may only meet if they can be told apart.{' '}
+          <a href="#/pairs">See every pair that was checked</a>.
+        </p>
       </section>
       <section className="stack" aria-labelledby="line-h">
         <h2 id="line-h">The line says who stands behind it</h2>
@@ -261,7 +270,7 @@ function Reuse() {
   return (
     <div className="stack stack--l">
       <header className="hero">
-        <h1>What was reused, and what had to be new</h1>
+        <h1 tabIndex={-1}>What was reused, and what had to be new</h1>
         <p>
           A script reads each app’s code and counts. The shared system has {reuse.sharedParts} parts
           and {reuse.sharedLines.toLocaleString('en-US')} lines, not counting design tokens.
@@ -307,6 +316,7 @@ function Pages() {
   const e = route.startsWith('c/') ? entryById(route.slice(2)) : undefined;
   if (e) return <Component key={e.id} e={e} />;
   if (route === 'foundations') return <Foundations />;
+  if (route === 'pairs') return <Pairs />;
   if (route === 'reuse') return <Reuse />;
   return <Overview />;
 }
@@ -324,7 +334,7 @@ export function App() {
       href: '#/foundations',
       label: 'Foundations',
       icon: 'swatches',
-      current: route === 'foundations',
+      current: route === 'foundations' || route === 'pairs',
     },
     { href: '#/reuse', label: 'Reuse', icon: 'duplicate', current: route === 'reuse' },
   ];

@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   base: './',
   plugins: [react()],
-  build: { outDir: 'dist', sourcemap: true },
+  build: { outDir: 'dist' },
   test: {
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],

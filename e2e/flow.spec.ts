@@ -27,7 +27,8 @@ test('going to another page moves focus, and the tab says where you are', async 
   await page.goto('/');
   await page.getByRole('link', { name: /AI draft/ }).click();
   await expect(page).toHaveTitle('AI draft | Healthcare AI Components');
-  await expect(page.locator('#main')).toBeFocused();
+  // On the heading, so that a screen reader says the name of the page and nothing else first.
+  await expect(page.getByRole('heading', { level: 1, name: 'AI draft' })).toBeFocused();
 });
 
 test('has its own icon in every size a browser or phone asks for', async ({ page, request }) => {
@@ -150,4 +151,108 @@ test.describe('with motion on', () => {
     );
     expect(others).toBe(0);
   });
+});
+
+for (const width of [390, 1280]) {
+  test(`a tooltip can be pointed at, closed, and covers no other control, ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#/c/button');
+    const tip = page.locator('.j-tip');
+    for (const name of ['Approve', 'Edit', 'Undo', 'Stop', 'Finish']) {
+      const button = page.getByRole('button', { name, exact: true });
+      await button.hover();
+      await expect(tip).toBeVisible();
+      const t = await tip.boundingBox();
+      if (!t) throw new Error('The tooltip has no box');
+      const covered = await page.locator('button:visible, a[href]:visible').evaluateAll(
+        (all, box) =>
+          all
+            .filter((c) => {
+              const b = c.getBoundingClientRect();
+              return (
+                b.left < box.x + box.width &&
+                b.right > box.x &&
+                b.top < box.y + box.height &&
+                b.bottom > box.y
+              );
+            })
+            .map((c) => c.textContent),
+        t,
+      );
+      expect(covered, `tooltip of ${name}`).toEqual([]);
+      // Onto the tooltip, and it stays for as long as the pointer does.
+      await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 4 });
+      await page.waitForTimeout(400);
+      await expect(tip).toBeVisible();
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect(tip).toHaveCount(0);
+      await page.mouse.move(2, 2);
+    }
+    await page.getByRole('button', { name: 'Edit', exact: true }).hover();
+    await page.keyboard.press('Escape');
+    await expect(tip).toHaveCount(0);
+    await page.getByRole('button', { name: 'Stop', exact: true }).hover();
+    await page.mouse.move(2, 2);
+    await expect(tip).toHaveCount(0);
+  });
+}
+
+test('two tooltips are never open at once, and a click on one keeps the keyboard where it is', async ({
+  page,
+}) => {
+  await page.goto('/#/c/button');
+  const tip = page.locator('.j-tip');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Edit').hover();
+  await expect(tip).toHaveText('Opens the text so you can change it');
+  await button('Approve').hover();
+  await expect(tip).toHaveText('Records your approval');
+  await page.mouse.move(2, 2);
+  await expect(tip).toHaveCount(0);
+  await button('Edit').focus();
+  await page.keyboard.press('Shift');
+  await button('Edit').hover();
+  const box = await tip.boundingBox();
+  if (!box) throw new Error('The tooltip has no box');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(tip).toHaveCount(0);
+  await expect(button('Edit')).toBeFocused();
+});
+
+test('a heading that gets the keyboard on a new page has no ring, because nothing there can be pressed', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /AI draft/ }).focus();
+  await page.keyboard.press('Enter');
+  const heading = page.getByRole('heading', { level: 1, name: 'AI draft' });
+  await expect(heading).toBeFocused();
+  expect(
+    await heading.evaluate((h) => [h.matches(':focus-visible'), getComputedStyle(h).outlineStyle]),
+  ).toEqual([true, 'none']);
+});
+
+test('the published script doesn’t point to a source map', async ({ page, request }) => {
+  await page.goto('/');
+  const script = await page.locator('script[type="module"]').getAttribute('src');
+  const text = await (await request.get(script ?? '')).text();
+  expect(text.length).toBeGreaterThan(10_000);
+  expect(text).not.toContain('sourceMappingURL');
+});
+
+test('closing a message by keyboard goes back to where the keyboard was', async ({ page }) => {
+  await page.goto('/#/c/notification');
+  const ring = page.getByRole('button', { name: 'Problem', exact: true });
+  await ring.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Dismiss notification' }).focus();
+  await page.keyboard.down('Enter');
+  // The same key, still held: it must not press the button it has landed on.
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(ring).toBeFocused();
+  await expect(page.locator('.j-toast')).toHaveCount(0);
 });

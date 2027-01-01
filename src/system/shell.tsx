@@ -21,19 +21,28 @@ export function initTheme() {
   document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
 }
 
-function useTheme(): [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() =>
-    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
-  );
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem(KEY, theme);
-    } catch {
-      /* same as above */
-    }
-  }, [theme]);
-  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
+const themeWatchers = new Set<() => void>();
+const readTheme = (): Theme =>
+  document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+function setTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem(KEY, theme);
+  } catch {
+    /* same as above */
+  }
+  for (const w of themeWatchers) w();
+}
+const watchTheme = (w: () => void) => {
+  themeWatchers.add(w);
+  return () => themeWatchers.delete(w);
+};
+
+/** The theme, and a way to change it. The header uses it, and a page can have a second switch that stays in step. */
+export function useTheme(): [Theme, () => void] {
+  const theme = useSyncExternalStore(watchTheme, readTheme);
+  useEffect(() => setTheme(theme), [theme]);
+  return [theme, () => setTheme(readTheme() === 'dark' ? 'light' : 'dark')];
 }
 
 /** True at or above the given width. Used where the layout, and not only its style, has to change. */
@@ -72,6 +81,8 @@ export interface ShellProps {
   aboutExtra?: ReactNode;
   /** The line above the header that says what the data is. Change it when the app isn't about health. */
   notice?: string;
+  /** The sentence in the footer about the data. Change it when people can bring their own. */
+  dataNote?: string;
   /** Where the app's case study is. Use false when there isn't one yet. */
   caseStudy?: string | false;
   children: ReactNode;
@@ -86,6 +97,7 @@ export function Shell({
   nav,
   aboutExtra,
   notice = 'Demonstration with made-up data. Not for clinical use.',
+  dataNote = 'All people, records and results are made up.',
   caseStudy = 'https://j2pro.net/portfolio/#/case-study?slug=one-system-five-jobs',
   children,
 }: ShellProps) {
@@ -152,8 +164,9 @@ export function Shell({
         <footer className="shell-foot">
           <div className="shell-wrap shell-foot__in">
             <p>
-              {name} is a prototype by Julian Gutierrez, built with the J2Pro design system. All
-              people, records and results are made up.
+              {name}
+              {/* One text, as it was: in two parts, the browser moves a letter by a part of a pixel. */}
+              {` is a prototype by Julian Gutierrez, built with the J2Pro design system. ${dataNote}`}
             </p>
             {caseStudy && (
               <a href={caseStudy}>

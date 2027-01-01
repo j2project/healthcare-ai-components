@@ -2,6 +2,60 @@
 
 Notable changes to Healthcare AI Components. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.3.0] - 2027-01-01
+
+No token changes its name or value. An app that takes this version looks a little different in the places under “Looks different”, on purpose.
+
+### Looks different
+
+- The ring of the open tab and the line in History are darker, so they can be told apart from what is around them. They used to be too faint for a line that carries a meaning.
+- Tabs wrap when there is no room. On a phone, some apps get two or three rows where the last tabs used to be out of sight.
+- With large text on a phone, the menu at the bottom takes a second row when it needs one. At normal size nothing moves.
+- In the high contrast mode of Windows, pressed and blocked buttons have the system’s colors, and a tooltip has an edge.
+
+### Added
+
+- One source for the design values, in `tokens/`, in the Design Tokens format 2025.10. `npm run tokens` builds `tokens.css` from it, with the same names and values as in 1.2.0.
+- `tokens.ts`, with the names and values of all colors for drawings in code.
+- A list of the color pairs that meet: 123 pairs, each measured in light and dark. 63 have a limit, and 60 are decoration and have none. The unit tests find a pair that is too faint. A browser test finds a pair that isn’t on the list, and one of 21 named parts that is missing or only has a decoration for its colors. Ten things that can’t be measured are listed as questions.
+- A page with all pairs, linked from Foundations.
+- A compact setting with smaller spaces, in `density.css`. It’s off unless a page asks for it. The site has a switch for it, and one for the theme beside the examples.
+- `npm run tokens:changes` lists what was added, removed or changed since the last release.
+- `Heading` takes `tabIndex={-1}`, so a new page can put the keyboard on its heading.
+- `Shell` takes `dataNote`, for an app in which not everything is made up. `useTheme` can be used outside the header.
+- Marks for five new apps.
+- An architecture, a threat model, decision records and a list of defects.
+
+### Changed
+
+- `tokens-from-site.mjs` compares the values with the J2Pro site and no longer writes them.
+- `.gitignore` and the lint rules leave out the folders and files that a Next.js app builds. The library itself doesn’t use Next.js.
+- The GitHub checks use newer versions of four actions.
+
+### Fixed
+
+- The link that skips to the content keeps its color when someone points at it. It was too faint to read.
+- With text at 200% on a phone, the app’s name no longer runs behind the header buttons.
+- A new page puts the keyboard on its heading, if the app has prepared it. A screen reader then says where the person is.
+- A tooltip leaves the control that has the keyboard free, if there is another side for it.
+- Opening a tooltip closes the one that was open.
+- Every tab can be seen on a small phone, and every item of the menu with text at 200%.
+- `.gitignore` covers `.env` and `.env.local`.
+- The accessibility test no longer stops on a page that holds a closed-off frame.
+- The published site no longer holds a source map.
+- The pointer can move onto a tooltip and read it. A tooltip picks a side that covers no other control where there is one, and a click on it closes it.
+- Closing a message with the keyboard puts focus back where it was, not at the top of the page. If that place is gone, it goes to the page. A held Enter key can’t press what it lands on.
+
+### Known limits
+
+- The check of color pairs covers this site, in Chrome. An app that puts colors together in a new way isn’t covered. The architecture lists what the check can’t see.
+- At 320 px with text at 200%, one long tab can be wider than its strip. The strip can be swiped.
+- The high contrast mode was seen in Chrome’s imitation, and not in Windows.
+- An independent AI reviewer checked this version. No person with a disability has tried it, and nobody has used it with a screen reader.
+- The Reuse page counts the first four prototypes, each at version 1.2.0. The apps that came after them aren’t counted yet.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added

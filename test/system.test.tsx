@@ -466,7 +466,7 @@ describe('undo', () => {
 
 it('gives every app its own mark', () => {
   const all = (Object.keys(MARKS) as (keyof typeof MARKS)[]).map(markSvg);
-  expect(new Set(all).size).toBe(5);
+  expect(new Set(all).size).toBe(10);
   for (const svg of all)
     expect(
       new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror'),

@@ -13,6 +13,11 @@ export const MARKS = {
   'claim-review-workbench': `<rect x="15" y="9" width="34" height="46" rx="8" fill="${TEAL}"/><path d="M24 20h16" ${line}/><path d="m23 37 6.500 6.500L41 31" ${line}/>`,
   'agent-supervision-console': `<path d="M32 22v10M17 44v-6a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6" fill="none" stroke="${TEAL}" stroke-width="5"/><circle cx="32" cy="18" r="9" fill="${TEAL}"/><circle cx="17" cy="46" r="8" fill="${TEAL}"/><circle cx="47" cy="46" r="8" fill="${TEAL}"/>`,
   'visit-prep': `<rect x="10" y="13" width="44" height="38" rx="9" fill="${TEAL}"/><path d="M17 33h7l5-10 7 18 4-8h7" ${line.replace('"6"', '"5.500"')}/>`,
+  'fhir-mcp-server-synthetic': `<rect x="14" y="9" width="36" height="46" rx="9" fill="${TEAL}"/><circle cx="32" cy="27" r="6.500" fill="${NAVY}"/><path d="M32 29v11" ${line}/>`,
+  'cds-hooks-card-service': `<rect x="10" y="13" width="44" height="38" rx="9" fill="${TEAL}"/><path d="M39 22v12.500a7 7 0 0 1-14 0V32" ${line}/>`,
+  'vitals-data-viz': `<rect x="10" y="13" width="44" height="38" rx="9" fill="${TEAL}"/><path d="M18 38l7-10M39 34l7-10" ${line}/><circle cx="32" cy="41" r="0.500" ${line}/>`,
+  'smart-fhir-clinician-app': `<rect x="9" y="13" width="24" height="38" rx="7" fill="${TEAL}"/><path d="M15.500 32l4 4.500 7-9" ${line.replace('"6"', '"5"')}/><rect x="39" y="15" width="16" height="34" rx="5" fill="none" stroke="${TEAL}" stroke-width="4"/>`,
+  'a11y-audit-workbench': `<circle cx="28" cy="28" r="17" fill="${TEAL}"/><path d="M42 42l10 10" fill="none" stroke="${TEAL}" stroke-width="8" stroke-linecap="round"/><path d="M20.500 28h15" ${line}/>`,
 } as const;
 
 export type MarkName = keyof typeof MARKS;

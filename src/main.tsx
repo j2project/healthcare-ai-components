@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { CrashScreen, initTheme } from './system';
 import './system/system.css';
+import './system/density.css';
 import './app.css';
 
 initTheme();

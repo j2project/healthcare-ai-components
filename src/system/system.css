@@ -1,4 +1,4 @@
-/* J2Pro components for healthcare AI screens. Tokens only: no raw color values in this file. */
+/* J2Pro components for healthcare AI screens. Every color is a token: no raw color values in this file. */
 @import './tokens.css';
 
 @font-face {
@@ -13,6 +13,9 @@
   font-display: swap;
   src: url('./fonts/space-grotesk-latin.woff2') format('woff2');
 }
+
+/* A few spaces have a name with today’s value beside it, such as var(--pad-card, 1rem). The name exists only in
+   density.css, the compact setting. An app that doesn’t ask for it gets the value. */
 
 /* Color jobs. A color means one thing in every app, and always comes with a word and a shape. */
 :root {
@@ -379,7 +382,7 @@ button.j-badge:hover {
   background: var(--surface-raised);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  padding: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  padding: var(--pad-card, clamp(1rem, 0.8rem + 0.8vw, 1.5rem));
   min-inline-size: 0;
 }
 .j-card--tone {
@@ -592,24 +595,25 @@ textarea.j-input {
   outline: none;
 }
 
-/* Tabs */
+/* Tabs. They wrap when there is no room, so none is out of sight. The corners fit around one row and around two. */
 .j-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: var(--radius-control);
+  border-radius: calc(var(--target) / 2 + 0.25rem);
   background: var(--surface-muted);
   overflow-x: auto;
   scrollbar-width: none;
 }
 .j-tabs button {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45em;
   min-block-size: var(--target);
-  padding: 0.4em 0.95em;
+  padding: 0.4em min(0.95em, 5vw); /* The second value counts only with large text on a phone */
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -625,7 +629,7 @@ textarea.j-input {
   color: var(--text-primary);
   box-shadow:
     var(--shadow-rest),
-    0 0 0 1px var(--border-decorative);
+    0 0 0 1px var(--border-structural);
 }
 .j-count {
   display: inline-grid;
@@ -940,7 +944,7 @@ textarea.j-input {
   display: grid;
   grid-template-columns: minmax(7rem, 1fr) 2fr;
   gap: var(--space-3);
-  padding-block: 0.65rem;
+  padding-block: var(--pad-row, 0.65rem);
   border-block-end: 1px solid var(--border-subtle);
 }
 .j-finish__recap dt {
@@ -959,7 +963,7 @@ textarea.j-input {
   display: flex;
   align-items: center;
   gap: 0.7em;
-  padding: 0.65rem 0.9rem;
+  padding: var(--pad-row, 0.65rem) 0.9rem;
   border-radius: var(--radius-md);
   background: var(--tone-bg);
   color: var(--tone);
@@ -983,7 +987,7 @@ textarea.j-input {
   position: absolute;
   inset-block: 2rem 0;
   inset-inline-start: calc(1rem - 1px);
-  border-inline-start: 2px solid var(--border-decorative);
+  border-inline-start: 2px solid var(--border-structural);
 }
 .j-trail li[data-by='ai']:not(:last-child)::before {
   border-inline-start-style: dashed;
@@ -1107,6 +1111,9 @@ textarea.j-input {
   color: var(--text-inverse);
   font-weight: 600;
 }
+.skip:hover {
+  color: var(--text-inverse);
+}
 .skip:focus {
   inset-block-start: 0.5rem;
 }
@@ -1209,9 +1216,11 @@ textarea.j-input {
 }
 main {
   flex: 1;
-  padding-block: clamp(1.25rem, 0.9rem + 1.4vw, 2.25rem) clamp(2.5rem, 2rem + 2vw, 4rem);
+  padding-block: var(--pad-main-start, clamp(1.25rem, 0.9rem + 1.4vw, 2.25rem))
+    var(--pad-main-end, clamp(2.5rem, 2rem + 2vw, 4rem));
 }
 main:focus,
+main h1:focus,
 [data-keep]:focus:not(:focus-visible) {
   outline: none;
 }
@@ -1250,10 +1259,30 @@ main:focus,
   outline-color: var(--focus-ring-chapter);
 }
 @media (max-width: 47.99em) {
+  /* With large text, the two buttons go below the name. 17rem is narrower than any phone at normal size, so there
+     the name may take what the buttons leave (the first value), and nothing ever moves to a second line.
+     When even a single word needs the whole width, the name goes below the mark in the same way. */
+  .shell-head__in {
+    flex-wrap: wrap;
+  }
+  .shell-brand {
+    flex-wrap: wrap;
+    max-inline-size: max(
+      100% - 2 * var(--target) - var(--space-2) - var(--space-4),
+      (17rem - 100%) * 99
+    );
+  }
+  .shell-brand span {
+    min-inline-size: 0;
+    max-inline-size: max(100% - 2.65rem, (8.5rem - 100%) * 99);
+  }
+  /* With large text, the menu takes a second row when it needs one. 17rem is narrower than any phone at normal size,
+     so there every row has its usual 4rem. Above that, rows are as low as a target may be, and room is kept for two. */
   :root:has(.shell-nav) {
-    --dock-h: 4rem;
+    --dock-h: max(4rem, min(2 * var(--target), (17rem - 100vw) * 99));
   }
   .shell-nav {
+    flex-wrap: wrap;
     position: fixed;
     inset-inline: 0;
     inset-block-end: 0;
@@ -1266,6 +1295,7 @@ main:focus,
   }
   .shell-nav a {
     flex: 1;
+    min-block-size: max(var(--target), min(4rem, (100vw - 17rem) * 99));
     flex-direction: column;
     justify-content: center;
     gap: 0.15rem;
@@ -1280,10 +1310,10 @@ main:focus,
     border-radius: 0 0 3px 3px;
   }
   #root:has(.shell-nav) {
-    padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-block-end: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
   }
   #root:has(.shell-nav) .j-dock {
-    inset-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
+    inset-block-end: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
     padding-block-end: var(--space-3);
   }
 }
@@ -1485,8 +1515,23 @@ main:focus,
   .j-count,
   .j-choice,
   .j-source,
+  .j-tip,
   .j-tabs button[aria-selected='true'] {
     border: 1px solid CanvasText;
+  }
+  /* Here the person's own colors replace ours, so pressed and blocked need system colors that say so. */
+  .j-btn[aria-pressed='true'],
+  .j-btn[aria-pressed='true']:hover,
+  .j-source[aria-pressed='true'] {
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .j-btn[aria-disabled='true'],
+  .j-btn[aria-disabled='true']:hover {
+    border-color: GrayText;
+    color: GrayText;
   }
   .j-progress__bar i {
     border: 1px solid CanvasText;
