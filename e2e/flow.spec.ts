@@ -27,7 +27,8 @@ test('going to another page moves focus, and the tab says where you are', async 
   await page.goto('/');
   await page.getByRole('link', { name: /AI draft/ }).click();
   await expect(page).toHaveTitle('AI draft | Healthcare AI Components');
-  await expect(page.locator('#main')).toBeFocused();
+  // On the heading, so that a screen reader says the name of the page and nothing else first.
+  await expect(page.getByRole('heading', { level: 1, name: 'AI draft' })).toBeFocused();
 });
 
 test('has its own icon in every size a browser or phone asks for', async ({ page, request }) => {

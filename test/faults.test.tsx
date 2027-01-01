@@ -1,5 +1,6 @@
 /** Faults that were found and fixed. Each test failed before its fix. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import fs from 'node:fs';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -9,7 +10,9 @@ import {
   Dialog,
   Notifications,
   ReasonDialog,
+  Shell,
   copyText,
+  useFreshPage,
   useNotify,
 } from '../src/system';
 import type { Notice } from '../src/system';
@@ -241,5 +244,121 @@ describe('closing a message', () => {
     expect(fireEvent.keyDown(ring, { key: 'Enter', repeat: true })).toBe(false);
     fireEvent.keyUp(ring, { key: 'Enter' });
     expect(fireEvent.keyDown(ring, { key: 'Enter', repeat: true })).toBe(true);
+  });
+});
+
+describe('going to another page', () => {
+  function Site({ page, heading }: { page: string; heading: boolean }) {
+    useFreshPage(page);
+    return (
+      <main id="main" tabIndex={-1}>
+        <h1 {...(heading ? { tabIndex: -1 } : {})}>{page}</h1>
+      </main>
+    );
+  }
+  const go = (heading: boolean) => {
+    vi.stubGlobal('scrollTo', vi.fn());
+    const { rerender } = render(<Site page="One" heading={heading} />);
+    expect(document.activeElement).toBe(document.body);
+    rerender(<Site page="Two" heading={heading} />);
+  };
+  it('puts the keyboard on the heading, if the heading can take it', () => {
+    go(true);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Two' }));
+  });
+  it('puts it on the page, as before, for an app that hasn’t prepared its heading', () => {
+    go(false);
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
+});
+
+describe('the foot of the page', () => {
+  const foot = (note?: string) => {
+    render(
+      <Shell
+        name="Test"
+        slug="visit-prep"
+        purpose="A test"
+        tryThis={['One']}
+        limits={['One']}
+        {...(note === undefined ? {} : { dataNote: note })}
+      >
+        Text
+      </Shell>,
+    );
+    return screen.getByRole('contentinfo').textContent;
+  };
+  it('says that everything is made up, unless the app says something else', () => {
+    expect(foot()).toContain('All people, records and results are made up.');
+  });
+  it('takes the app’s own words, for a page that somebody brings along', () => {
+    const text = foot('The page you paste stays in this browser.');
+    expect(text).toContain('design system. The page you paste stays in this browser.');
+    expect(text).not.toContain('made up');
+  });
+});
+
+describe('what stays out of a repo', () => {
+  const lines = (file: string) => fs.readFileSync(file, 'utf8').split('\n');
+  it('are secrets and build folders, but not the example of a settings file', () => {
+    const ignored = lines('.gitignore');
+    for (const f of ['.env', '.env.local', '.next', 'next-env.d.ts', '*.tsbuildinfo'])
+      expect(ignored).toContain(f);
+    expect(ignored.filter((l) => /^\.env.*\*|example/.test(l))).toEqual([]);
+  });
+  it('and the lint rules skip what a build writes', () => {
+    const skipped = /globalIgnores\(\[([^\]]*)\]/.exec(
+      fs.readFileSync('eslint.config.js', 'utf8'),
+    )?.[1];
+    for (const f of ['dist', '.next', 'next-env.d.ts']) expect(skipped).toContain(`'${f}'`);
+  });
+});
+
+describe('a tooltip with no free side', () => {
+  const box = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
+  it('covers another control before it covers the one that has the keyboard', () => {
+    const boxes: Record<string, DOMRect> = {
+      Above: box(100, 100, 100, 44),
+      Middle: box(100, 150, 100, 44),
+      Below: box(100, 200, 100, 44),
+      Left: box(0, 150, 95, 44),
+      Right: box(205, 150, 300, 44),
+    };
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.matches('.j-tip')
+        ? box(0, 0, 90, 40)
+        : (boxes[this.textContent] ?? box(0, 0, 0, 0));
+    });
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(600);
+    render(
+      <>
+        {Object.keys(boxes).map((name) => (
+          <Button key={name} tip="Tip">
+            {name}
+          </Button>
+        ))}
+      </>,
+    );
+    const tipOf = (name: string) => {
+      const button = screen.getByRole('button', { name });
+      fireEvent.pointerEnter(button);
+      // The button, its text for screen readers, then the drawn one.
+      const tip = button.nextElementSibling?.nextElementSibling;
+      const top =
+        tip instanceof HTMLElement && tip.matches('.j-tip') ? tip.style.top : 'no tooltip';
+      fireEvent.pointerLeave(button);
+      wait(300);
+      return top;
+    };
+    // Nobody is on the keyboard: above, as always.
+    expect(tipOf('Middle')).toBe('102px');
+    // The keyboard is on the one above, so the tooltip goes below.
+    act(() => screen.getByRole('button', { name: 'Above' }).focus());
+    expect(tipOf('Middle')).toBe('202px');
+    act(() => screen.getByRole('button', { name: 'Below' }).focus());
+    expect(tipOf('Middle')).toBe('102px');
   });
 });

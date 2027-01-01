@@ -35,7 +35,10 @@ const GAP = 8;
 /** How long a pointer has to get from a control onto its tooltip. */
 const LINGER = 200;
 
-/** Above if it can be. Otherwise the first side of the control that covers no other one. */
+/**
+ * Above if it can be. Otherwise the first side of the control that covers no other one.
+ * With no such side, it may cover a control, but not the one that has the keyboard.
+ */
 function placeFor(anchor: HTMLElement, tip: DOMRect) {
   const r = anchor.getBoundingClientRect();
   const width = document.documentElement.clientWidth;
@@ -53,21 +56,24 @@ function placeFor(anchor: HTMLElement, tip: DOMRect) {
     .filter((c) => c !== anchor)
     .map((c) => c.getBoundingClientRect())
     .filter((b) => b.width > 0);
-  const free = sides.find(
-    (p) =>
-      p.top >= 4 &&
-      p.left >= 4 &&
-      p.top + tip.height <= window.innerHeight - 4 &&
-      p.left + tip.width <= width - 4 &&
-      !others.some(
-        (b) =>
-          b.left < p.left + tip.width &&
-          b.right > p.left &&
-          b.top < p.top + tip.height &&
-          b.bottom > p.top,
-      ),
-  );
-  return free ?? (above.top < 4 ? below : above);
+  type Place = (typeof sides)[number];
+  const fits = (p: Place) =>
+    p.top >= 4 &&
+    p.left >= 4 &&
+    p.top + tip.height <= window.innerHeight - 4 &&
+    p.left + tip.width <= width - 4;
+  const covers = (p: Place, b: DOMRect) =>
+    b.left < p.left + tip.width &&
+    b.right > p.left &&
+    b.top < p.top + tip.height &&
+    b.bottom > p.top;
+  const free = sides.find((p) => fits(p) && !others.some((b) => covers(p, b)));
+  if (free) return free;
+  const usual = above.top < 4 ? below : above;
+  const active = document.activeElement;
+  if (!active || active === anchor || !active.matches(CONTROLS)) return usual;
+  const busy = active.getBoundingClientRect();
+  return covers(usual, busy) ? (sides.find((p) => fits(p) && !covers(p, busy)) ?? usual) : usual;
 }
 
 /**
@@ -494,6 +500,7 @@ export function Heading({
   tile,
   sub,
   id,
+  tabIndex,
   children,
 }: {
   level: 1 | 2 | 3;
@@ -502,6 +509,8 @@ export function Heading({
   /** Puts the drawing on a tinted tile. */ tile?: boolean;
   sub?: ReactNode;
   id?: string;
+  /** Lets focus arrive here when the page changes. See useFreshPage. */
+  tabIndex?: -1;
   children: ReactNode;
 }) {
   const H = `h${level}` as const;
@@ -514,7 +523,9 @@ export function Heading({
           <Icon name={icon} size={level === 3 ? 'm' : 'l'} />
         ))}
       <div>
-        <H id={id}>{children}</H>
+        <H id={id} tabIndex={tabIndex}>
+          {children}
+        </H>
         {sub && <p className="small muted">{sub}</p>}
       </div>
     </div>

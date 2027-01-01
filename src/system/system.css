@@ -1219,6 +1219,7 @@ main {
     var(--pad-main-end, clamp(2.5rem, 2rem + 2vw, 4rem));
 }
 main:focus,
+main h1:focus,
 [data-keep]:focus:not(:focus-visible) {
   outline: none;
 }
@@ -1257,6 +1258,23 @@ main:focus,
   outline-color: var(--focus-ring-chapter);
 }
 @media (max-width: 47.99em) {
+  /* With large text, the two buttons go below the name. 17rem is narrower than any phone at normal size, so there
+     the name may take what the buttons leave (the first value), and nothing ever moves to a second line.
+     When even a single word needs the whole width, the name goes below the mark in the same way. */
+  .shell-head__in {
+    flex-wrap: wrap;
+  }
+  .shell-brand {
+    flex-wrap: wrap;
+    max-inline-size: max(
+      100% - 2 * var(--target) - var(--space-2) - var(--space-4),
+      (17rem - 100%) * 99
+    );
+  }
+  .shell-brand span {
+    min-inline-size: 0;
+    max-inline-size: max(100% - 2.65rem, (8.5rem - 100%) * 99);
+  }
   :root:has(.shell-nav) {
     --dock-h: 4rem;
   }

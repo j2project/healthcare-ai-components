@@ -38,7 +38,7 @@ function Overview() {
   return (
     <div className="stack stack--l">
       <header className="hero hero--parts">
-        <h1>Parts for screens where AI suggests and a person decides</h1>
+        <h1 tabIndex={-1}>Parts for screens where AI suggests and a person decides</h1>
         <p>
           React components for healthcare AI. They show evidence, admit doubt, record who decided,
           and hand work over to people.{' '}
@@ -99,7 +99,7 @@ function Component({ e }: { e: Entry }) {
         <Icon name="arrowLeft" size="s" />
         All components
       </a>
-      <Heading level={1} tile icon={e.icon} tone={e.tone} sub={e.does}>
+      <Heading level={1} tabIndex={-1} tile icon={e.icon} tone={e.tone} sub={e.does}>
         {e.name}
       </Heading>
       <section className="stack" aria-labelledby="try-h">
@@ -196,7 +196,7 @@ function Foundations() {
   return (
     <div className="stack stack--l">
       <header className="hero">
-        <h1>One meaning for each color, line and movement</h1>
+        <h1 tabIndex={-1}>One meaning for each color, line and movement</h1>
         <p>
           These rules hold in every prototype, so someone who learns one screen can read the next.
         </p>
@@ -270,7 +270,7 @@ function Reuse() {
   return (
     <div className="stack stack--l">
       <header className="hero">
-        <h1>What was reused, and what had to be new</h1>
+        <h1 tabIndex={-1}>What was reused, and what had to be new</h1>
         <p>
           A script reads each app’s code and counts. The shared system has {reuse.sharedParts} parts
           and {reuse.sharedLines.toLocaleString('en-US')} lines, not counting design tokens.

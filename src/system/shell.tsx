@@ -81,6 +81,8 @@ export interface ShellProps {
   aboutExtra?: ReactNode;
   /** The line above the header that says what the data is. Change it when the app isn't about health. */
   notice?: string;
+  /** The sentence in the footer about the data. Change it when people can bring their own. */
+  dataNote?: string;
   /** Where the app's case study is. Use false when there isn't one yet. */
   caseStudy?: string | false;
   children: ReactNode;
@@ -95,6 +97,7 @@ export function Shell({
   nav,
   aboutExtra,
   notice = 'Demonstration with made-up data. Not for clinical use.',
+  dataNote = 'All people, records and results are made up.',
   caseStudy = 'https://j2pro.net/portfolio/#/case-study?slug=one-system-five-jobs',
   children,
 }: ShellProps) {
@@ -161,8 +164,8 @@ export function Shell({
         <footer className="shell-foot">
           <div className="shell-wrap shell-foot__in">
             <p>
-              {name} is a prototype by Julian Gutierrez, built with the J2Pro design system. All
-              people, records and results are made up.
+              {name} is a prototype by Julian Gutierrez, built with the J2Pro design system.{' '}
+              {dataNote}
             </p>
             {caseStudy && (
               <a href={caseStudy}>

@@ -62,14 +62,19 @@ const subscribe = (w: () => void) => {
 };
 export const useRoute = () => useSyncExternalStore(subscribe, () => (route ??= read()));
 
-/** Moves focus and the scroll position to the new page, the way a full page load would. */
+/**
+ * Moves focus and the scroll position to the new page, the way a full page load would.
+ * Focus goes to the heading if it can take it (`<h1 tabIndex={-1}>`), so a screen reader says where the person is.
+ * Otherwise it goes to the whole page.
+ */
 export function useFreshPage(page: string) {
   const last = useRef(page);
   useEffect(() => {
     if (last.current === page) return;
     last.current = page;
     window.scrollTo(0, 0);
-    document.getElementById('main')?.focus({ preventScroll: true });
+    const heading = document.querySelector<HTMLElement>('#main h1[tabindex]');
+    (heading ?? document.getElementById('main'))?.focus({ preventScroll: true });
   }, [page]);
 }
 

@@ -12,7 +12,10 @@ async function open(
   theme: 'light' | 'dark',
 ) {
   await page.setViewportSize({ width, height: width < 700 ? 844 : 900 });
-  await page.addInitScript((t) => localStorage.setItem('j2pro-theme', t), theme);
+  // Only the page itself. A sandboxed frame inside it has no storage, and would answer with an error.
+  await page.addInitScript((t) => {
+    if (window === window.top) localStorage.setItem('j2pro-theme', t);
+  }, theme);
   await page.goto(view.path);
   await page.getByRole('heading', { level: 1 }).waitFor();
   await view.go?.(page);

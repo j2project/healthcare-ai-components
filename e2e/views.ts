@@ -24,6 +24,21 @@ export const VIEWS: readonly View[] = [
     await p.getByRole('button', { name: 'Looks right' }).click();
   }),
   part('Source mark', 'source-mark'),
+  // A sandboxed frame has no storage. The tests that set a theme have to leave it alone.
+  part('A page with a sandboxed frame', 'facts', async (p) => {
+    await p.locator('.stage').evaluate(
+      (stage) =>
+        new Promise((loaded) => {
+          const frame = document.createElement('iframe');
+          frame.title = 'Somebody else’s page';
+          frame.setAttribute('sandbox', 'allow-scripts');
+          frame.srcdoc = '<!doctype html><html lang="en"><title>Guest</title><p>Hello</p></html>';
+          frame.style.inlineSize = '100%';
+          frame.onload = loaded;
+          stage.append(frame);
+        }),
+    );
+  }),
   part('Notification', 'notification', async (p) => {
     await p.getByRole('button', { name: 'Message with Undo' }).click();
   }),
