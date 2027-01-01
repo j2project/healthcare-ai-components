@@ -29,6 +29,8 @@ You need Node 22.18 or newer for these scripts.
 
 **Two colors that haven’t met before** need a line in `tokens/pairs.json`: what is in front, what is behind, where, and for what use. The browser test names the pair it misses. Call it decoration only if nothing is lost when nobody sees it, and say why. If it can’t be measured, add a question to `byEye`.
 
+**A part whose line, ring or area tells people something** also goes into `mustShow`, with its selector. Then it needs a pair with a limit, and the test fails when it’s gone.
+
 After a release, `node scripts/token-changes.mjs --store` keeps its values for the next comparison. The test for R2 compares with 1.2.0 only, so it goes away with the first value that changes on purpose.
 
 ## Pull requests

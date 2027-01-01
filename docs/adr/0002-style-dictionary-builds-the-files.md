@@ -21,8 +21,8 @@ Style Dictionary, only while building. The honest reason is the second output an
 
 ## What follows
 - Our own parts are tested: checking the format, writing each type of value, and copying `extra.css`.
-- 64 packages more in the lock file, all only for building. They are the price, and threat T4 is about them.
-- It notices when two token files hold the same name, and stops.
+- 63 packages more in the lock file, all only for building. They are the price, and threat T4 is about them.
+- It notices when two token files hold the same path, and stops. It doesn’t notice when two paths become the same name in the styles, or when a shadow takes its color from a size. Our own code checks both.
 - The finished library still needs only React.
 
 ## When to look again

@@ -52,9 +52,10 @@ for (const width of [320, 390])
     for (const a of await nav.getByRole('link').all())
       expect((await a.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const foot = await page.locator('.shell-foot a').last().boundingBox();
+    // The whole foot of the page, apart from the fine line on top of the menu.
+    const foot = await page.locator('.shell-foot').boundingBox();
     const top = (await nav.boundingBox())?.y ?? 0;
-    expect((foot?.y ?? 9999) + (foot?.height ?? 0)).toBeLessThanOrEqual(top);
+    expect((foot?.y ?? 9999) + (foot?.height ?? 0)).toBeLessThanOrEqual(top + 1.5);
   });
 
 for (const width of [320, 360, 390, 767])
@@ -92,6 +93,15 @@ for (const scheme of ['light', 'dark'] as const)
       await look('Edit'),
       await look('Finish'),
     ];
+    // The color that the person has chosen for what is selected, and not one of ours.
+    const chosen = await main.evaluate((el) => {
+      const probe = el.appendChild(document.createElement('i'));
+      probe.style.cssText =
+        'background: Highlight; color: HighlightText; forced-color-adjust: none';
+      const s = getComputedStyle(probe);
+      return [s.color, s.backgroundColor];
+    });
+    expect(pressed.slice(0, 2)).toEqual(chosen);
     for (const i of [0, 1, 2]) expect(pressed[i], `pressed, color ${i}`).not.toBe(normal[i]);
     for (const i of [0, 2]) expect(blocked[i], `blocked, color ${i}`).not.toBe(normal[i]);
     // Pointing at them changes nothing of this.

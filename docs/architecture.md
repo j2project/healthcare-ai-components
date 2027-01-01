@@ -1,6 +1,6 @@
 # Architecture: Healthcare AI Components 1.3.0
 
-Status: built, version 1.3.0. December 31, 2026.
+Status: built, version 1.3.0. January 1, 2027.
 
 ![One source, two color pairs, and a gate that a faint pair can’t pass.](images/architecture.svg)
 
@@ -10,10 +10,10 @@ The way from a design value to a screen, with a check in the middle. The idea th
 
 | # | Quality | Target | Measured by | State |
 |---|---|---|---|---|
-| Q1 | Nothing looks different | 0 changed values in `tokens.css` compared with 1.2.0 | Unit test | Measured, 2026-12-31: 0. In Visit Prep with a copy of 1.3.0, 48 of 48 pictures were the same to the byte |
-| Q2 | Readable | 0 pairs below 4.5 to 1 for text, and 3 to 1 for large text and for lines and symbols with a meaning, in 2 themes | Unit test | Checked on every push. December 31: 0 of 122 pairs |
-| Q3 | Complete | 0 pairs on the screens that aren’t on the list, on all 16 component pages and 4 others | Browser test | Checked on every push. December 31: 0 |
-| Q4 | Fast to build | The tokens are built in under 2 seconds | Timing in a unit test | Checked on every push. December 31: under 1 second on a laptop, after a first run of 3 |
+| Q1 | Nothing looks different by accident | 0 changed values in `tokens.css` compared with 1.2.0 | Unit test | Measured, 2027-01-01: 0. In Visit Prep with a copy of 1.3.0, 12 of 48 pictures were different: 10 at the ring of the open tab, which is on purpose, and 2 by a few pixels that also change between two runs of the same version |
+| Q2 | Readable | 0 pairs below 4.5 to 1 for text, and 3 to 1 for large text and for lines and symbols with a meaning, in 2 themes | Unit test | Checked on every push. January 1: 0 of the 63 pairs with a limit. The other 60 are decoration and have none |
+| Q3 | Complete | 0 pairs on the screens that aren’t on the list, on all 16 component pages and 4 others | Browser test | Checked on every push. January 1: 0 |
+| Q4 | Fast to build | The tokens are built in under 2 seconds on a quiet laptop | By hand. No test has a time limit | Measured, 2027-01-01, four runs on a quiet laptop with Windows 11, Node 24 and an i5-8265U: 0.11 s for the first build after the start, and 0.06 to 0.07 s for the next ones. `npm run tokens` without npm took 0.5 to 0.6 s in all. The reviewer saw 0.3 to 3.3 s, and up to 6.5 s while the computer was busy |
 
 **Limits we were given:** Each app keeps its copy of 1.2.0 until it moves by itself. The site j2pro.net doesn’t change. The finished library still needs only React. `check.yml` stays as it is, because the apps have a copy. TypeScript 6.0: the lint tools don’t accept 7 yet.
 
@@ -82,12 +82,12 @@ flowchart TB
 | Token source | `tokens/base.tokens.json`, `tokens/parts.tokens.json`, `tokens/light.tokens.json`, `tokens/dark.tokens.json`, `tokens/density.tokens.json` | The values, in the Design Tokens format | Nothing |
 | Extra values | `tokens/extra.css` | 29 values that the format can’t say, and the names that point to them | Nothing |
 | Last release | `tokens/released.json` | Names and values, stored after each release | Nothing |
-| Build script | `scripts/build-tokens.mjs`, `scripts/tokens.ts` | Checks the format, follows references, writes three files | Style Dictionary |
+| Build script | `scripts/build-tokens.mjs`, `scripts/tokens.ts` | Checks the format, follows references, refuses a name that comes out twice, writes three files | Style Dictionary |
 | Style tokens | `src/system/tokens.css` | As in 1.2.0. Generated | Nothing |
 | Names for code | `src/system/tokens.ts` | Color names and values for drawings. Generated | Nothing |
 | Compact setting | `src/system/density.css` | Smaller spaces, only when a page asks for them. Generated | Nothing |
 | Components | `src/system/` | As in 1.2.0. Some fixed spaces became variables with the same value | Style tokens, Compact setting |
-| Pair list | `tokens/pairs.json` | Which colors may meet, for which of the four uses, and what needs an eye | Nothing |
+| Pair list | `tokens/pairs.json` | Which colors may meet, for which of the four uses, which parts have to show, and what needs an eye | Nothing |
 | Pair math | `src/pairs.ts`, `scripts/check-pairs.mjs`, `test/pairs.test.ts` | The WCAG formula over each pair, in both themes. Works out mixed and half-transparent colors first | Names for code, Pair list |
 | Screen check | `e2e/pairs.spec.ts`, `e2e/colors.ts`, `e2e/walk.ts` | Walks through the pages, collects the computed colors and looks them up | Pair math |
 | Change report | `scripts/token-changes.mjs` | Added, removed, changed | Style tokens, Last release |
@@ -97,13 +97,29 @@ flowchart TB
 
 ### How the screen check sees a color
 
-The browser gives the color of a letter, a line or an area, and not what is behind it. So the check looks at every layer under the middle of each thing, from the top down to the page, and works out what the eye gets. Three cases need care:
+The browser gives the color of a letter, a line or an area, and not what is behind it. So the check goes from each element through everything that it is inside of, up to the page, and works out what the eye gets. Three cases need care:
 
 - **Half-transparent colors.** Each layer is laid over the one below it, and a faded part fades as a whole.
 - **Mixed colors.** The list names the mix, the math works it out in the same way as the browser, and the two are compared with room for rounding only.
 - **States.** The check points at every control, moves the keyboard to it, and takes the steps of each example. It stops the clock while the AI example is at work.
 
-A picture, a color that changes from one end to the other, or something that the browser draws by itself stops the check, unless it stands on the list as a question for the eye.
+**Parts that have to show.** Two colors can decorate in one place and carry a meaning in another. So the list names 21 parts whose line, ring or area tells people something. If such a part is on a page and its line isn’t, or has the color of what is around it, that’s a fault. So is a pair that the list allows only as decoration.
+
+**What can’t be measured stops the check**, unless it stands on the list as a question for the eye. That is so for a picture, a color that changes from one end to the other, a filter, something that the browser draws by itself, text or a see-through part inside a drawing, letters with an outline, a shadow or a first letter of their own, and a text that lies over something else.
+
+### What the screen check can’t see
+
+It says nothing about these, so a person has to know about them:
+
+- Something that lies over something else by its position, if it isn’t text. And a text that is covered from above.
+- Pages, states and widths that it doesn’t open. It looks at 1280 and 390 px.
+- A moment in the middle of a movement.
+- Soft shadows, selected text, the blinking line, scroll bars and the dimmed page behind a dialog. The first three are questions on the site.
+- What is inside an open list of choices, a closed-off frame or a component with an inside of its own. Of a frame it says only that it’s there.
+- A cut-out shape.
+- Two names with the same value in both themes, such as `surface-inverse` and `text-primary`. It can’t say which one was meant.
+- How thick a line is, and how large a text. It measures color only.
+- Colors in the high contrast mode, and in other browsers than Chrome.
 
 ## Data flow
 
@@ -132,7 +148,7 @@ flowchart TB
 | Flow | From, to | What travels | How | About a person? | Crosses a line? |
 |---|---|---|---|---|---|
 | F1 | Pull request to build script | Token files | Files in the repo | No | Yes |
-| F2 | Package registry to build script | Style Dictionary and what it needs, 64 packages in all | Locked versions | No | Yes |
+| F2 | Package registry to build script | Style Dictionary and what it needs, 63 packages in all | Locked versions | No | Yes |
 | F3 | Build script to pair math | Colors of both themes | Files | No | No |
 | F4 | Checks to the site | Styles, names, the table of pairs | GitHub Pages | No | Yes |
 

@@ -25,8 +25,8 @@ const check = async (page: Page, theme: Theme) =>
 test('R8 no page paints a pair that isn’t on the list, and every pair on the list is painted somewhere', async ({
   browser,
 }) => {
-  // Twenty pages in two themes, and every control on them.
-  test.setTimeout(360_000);
+  // Twenty pages in two themes, and every control on them. A busy computer needs more than twice as long.
+  test.setTimeout(900_000);
   expect(PAGES.filter((p) => p.startsWith('c/'))).toHaveLength(16);
   const painted: Set<string>[] = [];
   const shownParts = new Set<string>();

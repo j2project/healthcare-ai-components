@@ -24,3 +24,4 @@ Each row gives the choice, what was turned down, and what the choice gives up. C
 | 18 | The switches for theme and density sit beside the examples | Only in the header | People want to see the same part change | Two places for the theme |
 | 19 | The pairs have a page of their own, linked from Foundations | A fourth item in the navigation, or a long table at the end of Foundations | Few people look for it, and they need room for it | It’s one click deeper |
 | 20 | An app prepares its page heading before the keyboard goes there | The heading gets the focus in every app at once | An app that takes the new copy keeps working as before, and its own tests stay right | Each app has to add one attribute to its headings |
+| 21 | Tabs wrap when there is no room | One row that can be swiped, with no scroll bar | On a phone, some tabs were out of sight and nothing said so | Two or three rows take room on a small screen |

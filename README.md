@@ -24,7 +24,7 @@ Four prototypes are built from them. A script reads the code of each one and cou
 
 ### New in 1.3.0: a faint color stops the release
 
-Colors, type and spacing now have one source, in a format that other tools can read. A list says which colors may meet, and it’s checked from two sides. The math measures each pair. A browser walks through the pages and looks for pairs that nobody put on the list. What can’t be calculated stands on the site as a question, so nobody takes it for checked.
+Colors, type and spacing now have one source, in a format that other tools can read. A list says which colors may meet, and it’s checked from two sides. The math measures each pair. A browser walks through the pages and looks for pairs that nobody put on the list. Lines that carry a meaning, such as the edge of a field, are looked for by name: if one is too faint or gone, the release stops. Colors that only decorate have no limit, and the list says why for each.
 
 ![A page that shows each pair of colors as it is used, with its contrast in light and dark](docs/images/pairs.png)
 
@@ -40,12 +40,12 @@ Colors, type and spacing now have one source, in a format that other tools can r
 
 | Skill | Where to look |
 |---|---|
-| Systems that hold up in use | The same parts serve a chat, a claim review, a supervision screen and a clinical summary |
+| One set of parts for different jobs | The same parts serve a chat, a claim review, a supervision screen and a clinical summary |
 | Accessibility built into the parts | A button can’t be written without an explanation, because its type requires one |
 | Advice as well as code | Each component says when to use it and when to choose something else |
 | Honest measurement | `scripts/count-reuse.mjs` counts the reuse, so the number isn’t an opinion |
 | Design tokens that hold what they promise | [`tokens/`](tokens) in the Design Tokens format, built and compared with the last release on every check |
-| A check that is checked | [`e2e/pairs.spec.ts`](e2e/pairs.spec.ts) plants seven faults and expects to find each one |
+| A check that is checked | [`e2e/pairs.spec.ts`](e2e/pairs.spec.ts) plants 26 faults and expects to find each one. Another 13 tests show it things it can’t measure, and expect it to say so |
 | Saying what isn’t known | The ten questions for the eye, the [threat model](docs/threat-model.md) and the list of [defects](docs/defects.md) |
 
 ## Run it
@@ -83,8 +83,8 @@ Three commands help when you change a color. They need Node 22.18 or newer.
 
 - Prototypes use these components. A live product doesn’t yet.
 - The library isn’t on npm. Each app keeps its own copy, and a script shows when a copy is out of date.
-- Automated accessibility checks pass, but nobody has gone through it with a screen reader yet.
-- The check of color pairs covers this site, in Chrome. Colors that an app puts together by itself aren’t part of it, and ten things need a person to look.
+- Automated accessibility checks pass, and an independent AI reviewer went through this version. No person with a disability has tried it, and nobody has used it with a screen reader yet.
+- The check of color pairs covers this site, in Chrome. Colors that an app puts together by itself aren’t part of it, and ten things need a person to look. [What the check can’t see](docs/architecture.md#what-the-screen-check-cant-see) is listed by name.
 - It supports English and left-to-right text only.
 
 ## The papers
