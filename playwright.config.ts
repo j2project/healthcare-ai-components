@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   timeout: 15_000,
-  reporter: [['list']],
+  // On GitHub, a failed test is also shown to people who aren’t signed in.
+  reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   use: {
     baseURL: `http://localhost:${port}`,
     actionTimeout: 5_000,

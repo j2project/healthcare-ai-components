@@ -54,7 +54,7 @@ No token changes its name or value. An app that takes this version looks a littl
 - At 320 px with text at 200%, one long tab can be wider than its strip. The strip can be swiped.
 - The high contrast mode was seen in Chrome’s imitation, and not in Windows.
 - An independent AI reviewer checked this version. No person with a disability has tried it, and nobody has used it with a screen reader.
-- The Reuse page still shows the count from 28 December.
+- The Reuse page counts the first four prototypes, each at version 1.2.0. The apps that came after them aren’t counted yet.
 
 ## [1.2.0] - 2026-12-30
 

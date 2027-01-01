@@ -1,6 +1,6 @@
 {
-  "sharedParts": 33,
-  "sharedLines": 1097,
+  "sharedParts": 34,
+  "sharedLines": 3818,
   "apps": {
     "care-handoff": {
       "used": [
@@ -30,8 +30,8 @@
         "useWork"
       ],
       "icons": 19,
-      "ownComponents": 10,
-      "ownLines": 768
+      "ownComponents": 11,
+      "ownLines": 1928
     },
     "claim-review-workbench": {
       "used": [
@@ -61,7 +61,7 @@
       ],
       "icons": 21,
       "ownComponents": 11,
-      "ownLines": 749
+      "ownLines": 2140
     },
     "agent-supervision-console": {
       "used": [
@@ -90,7 +90,7 @@
       ],
       "icons": 33,
       "ownComponents": 21,
-      "ownLines": 974
+      "ownLines": 2822
     },
     "visit-prep": {
       "used": [
@@ -121,7 +121,7 @@
       ],
       "icons": 19,
       "ownComponents": 13,
-      "ownLines": 728
+      "ownLines": 2411
     }
   }
 }
