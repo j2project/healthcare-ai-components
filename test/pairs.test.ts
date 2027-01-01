@@ -17,13 +17,15 @@ import {
   seen,
   shown,
   titleOf,
+  unused,
 } from '../src/pairs';
 import type { Rgba } from '../src/pairs';
 import { TOKEN_COLORS } from '../src/system';
 import file from '../tokens/pairs.json';
 
 const light = TOKEN_COLORS.light;
-const read = (...pairs: unknown[]) => readPairs({ tones: file.tones, pairs, byEye: [] }, light);
+const read = (...pairs: unknown[]) =>
+  readPairs({ tones: file.tones, pairs, mustShow: [], byEye: [] }, light);
 const color = (text: string): Rgba => {
   const c = parseColor(text);
   if (!c) throw new Error(text);
@@ -94,6 +96,39 @@ describe('the list', () => {
   it('R6 refuses the same pair twice, also with two different uses', () => {
     const again = { ...text('link', 'surface-base'), use: 'decoration', why: 'Nobody reads it' };
     expect(() => read(text('link', 'surface-base'), again)).toThrow('Line 2: link on surface-base');
+  });
+});
+
+describe('the parts that tell something', () => {
+  it('R8 are these, so nobody takes one off the list without changing this test', () => {
+    expect(readPairs(file, light).mustShow.map((m) => m.what)).toEqual([
+      'The edge of a field',
+      'The edge of a button with words',
+      'The area of a pressed button',
+      'The area of an open source mark',
+      'The edge of a draft that nobody checked',
+      'The edge of a checked draft',
+      'The edge around the AI at work',
+      'The ring of what the AI does now',
+      'The line beside evidence',
+      'The line under marked words',
+      'The ring around what has the keyboard',
+      'The ring around a choice that has the keyboard',
+      'The edge of the chosen answer',
+      'The ring of the open tab',
+      'The line in History',
+      'The edge of the step you are at',
+      'The line after a finished step',
+      'The line at the open page in the menu',
+      'The filled part of a bar',
+      'The lines of an icon',
+      'The check at the end of a job',
+    ]);
+  });
+  it('R8 refuses an entry that names nothing that can be painted', () => {
+    const entry = { what: 'The edge', selector: '.edge', paint: 'glow' };
+    expect(() => readPairs({ ...file, mustShow: [entry] }, light)).toThrow('Entry 1 in "mustShow"');
+    expect(() => readPairs({ ...file, mustShow: undefined }, light)).toThrow('"mustShow"');
   });
 });
 
@@ -213,7 +248,7 @@ describe('looking up what was painted', () => {
       why: 'It is',
     },
   );
-  const find = (front: string, kind: 'text' | 'large' | 'mark') =>
+  const find = (front: string, kind: Parameters<typeof findPairs>[2]) =>
     findPairs(color(front), color(light['surface-base']), kind, pairs, light).length;
 
   it('R8 takes no decoration and no large text as a permission for small text', () => {
@@ -223,6 +258,24 @@ describe('looking up what was painted', () => {
     expect(find(light.link, 'text')).toBe(0);
     expect(find(light['border-decorative'], 'mark')).toBe(1);
     expect(find(light['border-decorative'], 'text')).toBe(0);
+  });
+  it('R8 takes no decoration as a permission for a line that tells something', () => {
+    expect(find(light['border-decorative'], 'telling')).toBe(0);
+    expect(find(light['text-muted'], 'telling')).toBe(1);
+    expect(find(light.link, 'telling')).toBe(1);
+  });
+  it('R8 finds a line that nobody uses, also when it has the colors of another one in dark', () => {
+    const { pairs } = read(
+      text('text-on-chapter', 'surface-chapter'),
+      text('text-primary', 'surface-sunken'),
+    );
+    // What the screens show in both themes is the foot of the page, and nothing else.
+    const painted = Object.values(TOKEN_COLORS).map((colors) => {
+      const [front, back] = [color(colors['text-on-chapter']), color(colors['surface-chapter'])];
+      return new Set(findPairs(front, back, 'text', pairs, colors).map((p) => p.line));
+    });
+    expect(painted.map((p) => p.size)).toEqual([1, 2]);
+    expect(unused(pairs, painted)).toEqual(['Line 2: ["text-primary","surface-sunken"]']);
   });
   it('R8 forgives rounding and nothing more', () => {
     expect(find('rgb(86.4, 99, 107)', 'text')).toBe(1);

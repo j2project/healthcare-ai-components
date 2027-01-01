@@ -3,7 +3,7 @@ import { ENTRIES } from '../src/catalog';
 import { contrast, findPairs, hexOf, seen, shown } from '../src/pairs';
 import type { ByEye, Colors, Pair } from '../src/pairs';
 import { collect } from './colors';
-import type { Found } from './colors';
+import type { Found, Parts } from './colors';
 
 /** What a person can do on a component page that brings new colors onto the screen. Every button is also pointed at and focused. */
 const press = (name: string | RegExp) => (page: Page) =>
@@ -59,11 +59,18 @@ export interface Seen extends Found {
  * Walks through one page like a person: looks, points at every control, moves the keyboard to it, and takes each step.
  * Returns what was painted, each mark once. The frame around the page is the same everywhere, so `frame` asks for it once.
  */
-export async function walk(page: Page, route: string, byEye: readonly ByEye[], frame: boolean) {
+export async function walk(page: Page, route: string, parts: Parts, frame: boolean) {
   const all = new Map<string, Seen>();
   const look = async (when: string) => {
-    for (const f of await collect(page, [...byEye, SAMPLES])) {
-      const key = JSON.stringify([f.kind, f.color, f.layers, f.on, f.unclear && f.what]);
+    for (const f of await collect(page, { ...parts, byEye: [...parts.byEye, SAMPLES] })) {
+      const key = JSON.stringify([
+        f.kind,
+        f.color,
+        f.layers,
+        f.on,
+        f.telling,
+        (f.unclear ?? f.gone) && f.what,
+      ]);
       if (!all.has(key)) all.set(key, { ...f, when: `${route || 'overview'}, ${when}` });
     }
   };
@@ -75,6 +82,8 @@ export async function walk(page: Page, route: string, byEye: readonly ByEye[], f
     const open = (await modal.count()) > 0;
     const area = open ? modal.last() : page.locator(frame ? 'body' : 'main, .j-toasts');
     for (const control of await area.locator(CONTROLS).filter({ visible: true }).all()) {
+      // A plain message leaves by itself, and on a busy computer it does so while we are still on our way to it.
+      if (!(await control.isVisible())) continue;
       const name = (await control.textContent())?.trim().slice(0, 30) ?? '';
       await control.focus();
       await look(`${when}, keyboard on “${name}”`);
@@ -104,11 +113,13 @@ export async function walk(page: Page, route: string, byEye: readonly ByEye[], f
  * The steps of the AI at work. With less motion they are skipped, so this page is opened once more with motion.
  * The clock stands still meanwhile, so there is time to look.
  */
-export async function atWork(page: Page, byEye: readonly ByEye[]): Promise<Seen[]> {
+export async function atWork(page: Page, parts: Parts): Promise<Seen[]> {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.clock.install();
+  await page.clock.install({ time: 0 });
   await page.goto('about:blank');
   await page.goto('/#/c/work');
+  // From here on, time passes only when we say so.
+  await page.clock.pauseAt(60_000);
   await page.getByRole('button', { name: 'Read a claim' }).click();
   await page.clock.runFor(700);
   await page.locator('.j-work li[data-state="done"]').waitFor();
@@ -121,8 +132,12 @@ export async function atWork(page: Page, byEye: readonly ByEye[]): Promise<Seen[
         .map((a) => a.finished),
     ),
   );
-  return (await collect(page, byEye)).map((f) => ({ ...f, when: 'c/work, at work' }));
+  return (await collect(page, parts)).map((f) => ({ ...f, when: 'c/work, at work' }));
 }
+
+/** The name of the element, without the part of it that was painted. */
+const owner = (f: Found) =>
+  f.what.replace(/(?:::\w+)? ?(?:border|outline|ring|area|stroke|fill)(?:, outside)?$/, '');
 
 /** Looks up everything that was painted. What is left over is either missing from the list or a question for the eye. */
 export function judge(found: readonly Seen[], pairs: readonly Pair[], colors: Colors) {
@@ -130,7 +145,14 @@ export function judge(found: readonly Seen[], pairs: readonly Pair[], colors: Co
   const questions = new Set<string>();
   const unasked = new Set<string>();
   const lines = new Set<string>();
+  /** The parts that have to show and were on a page, and the ones that had lost what carries their meaning. */
+  const shownParts = new Set<string>();
   for (const f of found) {
+    if (f.telling) shownParts.add(f.telling);
+    if (f.gone) {
+      missing.add(`${f.what}: “${f.telling ?? ''}” isn’t there (${f.when})`);
+      continue;
+    }
     const result = f.unclear ? null : seen(f.color, f.layers, f.on);
     if (!result) {
       const reason = f.unclear ?? `a color in a form that can’t be read: ${f.color}`;
@@ -139,15 +161,24 @@ export function judge(found: readonly Seen[], pairs: readonly Pair[], colors: Co
       continue;
     }
     const [front, back] = result;
-    const ratio = contrast(front, back);
-    // An area in the color of its surroundings isn’t there. Text in the color of its surroundings is a fault.
-    if (f.kind === 'mark' && ratio < 1.005) continue;
-    const allowed = findPairs(front, back, f.kind, pairs, colors);
+    const allowed = findPairs(front, back, f.telling ? 'telling' : f.kind, pairs, colors);
     for (const p of allowed) lines.add(p.line);
+    const ratio = contrast(front, back);
+    // An area in the color of its surroundings isn’t there. For a text, and for a part that tells something, that is a fault.
+    if (f.kind === 'mark' && ratio < 1.005) {
+      if (f.telling) missing.add(`${owner(f)}: “${f.telling}” isn’t there (${f.when})`);
+      continue;
+    }
     if (allowed.length === 0)
       missing.add(
-        `${f.what} (${f.kind}): ${hexOf(front)} on ${hexOf(back)}, ${shown(ratio)} to 1 (${f.when})`,
+        `${f.what} (${f.telling ? `“${f.telling}”` : f.kind}): ${hexOf(front)} on ${hexOf(back)}, ${shown(ratio)} to 1 (${f.when})`,
       );
   }
-  return { missing: [...missing], questions: [...questions], unasked: [...unasked], lines };
+  return {
+    missing: [...missing],
+    parts: shownParts,
+    questions: [...questions],
+    unasked: [...unasked],
+    lines,
+  };
 }

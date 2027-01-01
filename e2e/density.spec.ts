@@ -129,8 +129,14 @@ test('R14 the site says how many pairs were checked, and what that doesn’t say
   await expect(page).toHaveTitle('Color pairs | Healthcare AI Components');
   const shown = await page.locator('.pair').count();
   expect(shown).toBeGreaterThan(50);
-  await expect(page.getByText(`${shown} pairs checked,`)).toBeVisible();
-  await expect(page.getByText('Every one holds the limit for its use.')).toBeVisible();
+  // The numbers in the sentence are the numbers on the page.
+  const decoration = await page
+    .getByRole('region', { name: 'Decoration' })
+    .locator('.pair')
+    .count();
+  expect(decoration).toBeGreaterThan(0);
+  const sentence = `${shown} pairs measured, each in light and dark. ${shown - decoration} have a limit and hold it. ${decoration} are decoration and have none.`;
+  await expect(page.getByText(sentence)).toBeVisible();
   await expect(page.getByText('This says nothing about a whole page.')).toBeVisible();
   // The questions are counted, and each one is there.
   const questions = page.getByRole('region', { name: 'Questions for the eye' });

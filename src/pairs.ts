@@ -37,6 +37,17 @@ export interface ByEye {
   readonly question: string;
 }
 
+/**
+ * A part whose line, ring or area tells people something. It has to be there, and decoration is no excuse for it.
+ * Without this list, a faint edge of a field would pass, because the same two colors may decorate elsewhere.
+ */
+export interface MustShow {
+  readonly what: string;
+  readonly selector: string;
+  /** What carries the meaning. "border" stands for all four sides. */
+  readonly paint: string;
+}
+
 /* ---------- Color math ---------- */
 
 /** Red, green and blue from 0 to 1, and how opaque it is. */
@@ -168,6 +179,11 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 const isUse = (v: unknown): v is Use => USES.some((u) => u === v);
 const isShare = (v: unknown): v is number => typeof v === 'number' && v > 0 && v < 100;
+const isPaint = (v: unknown): v is string =>
+  typeof v === 'string' &&
+  /^(?:::(?:before|after) )?(?:border(?:-(?:top|right|bottom|left))?|outline|ring|area|stroke|fill)$/.test(
+    v,
+  );
 const list = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : [v]);
 
 /** The colors of one tone, and how much of its color the filled part of an icon gets. */
@@ -185,9 +201,18 @@ interface Tone {
 export function readPairs(
   file: unknown,
   colors: Colors,
-): { lines: number; pairs: readonly Pair[]; byEye: readonly ByEye[] } {
-  if (!isRecord(file) || !isRecord(file.tones) || ![file.pairs, file.byEye].every(Array.isArray))
-    throw new Error('The file needs "tones", a list "pairs" and a list "byEye"');
+): {
+  lines: number;
+  pairs: readonly Pair[];
+  mustShow: readonly MustShow[];
+  byEye: readonly ByEye[];
+} {
+  if (
+    !isRecord(file) ||
+    !isRecord(file.tones) ||
+    ![file.pairs, file.mustShow, file.byEye].every(Array.isArray)
+  )
+    throw new Error('The file needs "tones", and the lists "pairs", "mustShow" and "byEye"');
   const isName = (v: unknown): v is TokenColor => typeof v === 'string' && Object.hasOwn(colors, v);
   const tones = Object.entries(file.tones).map(([name, v]): Tone => {
     if (!isRecord(v) || !isName(v.tone) || !isName(v['tone-bg']) || !isShare(v.accent))
@@ -236,6 +261,11 @@ export function readPairs(
       ),
     );
   };
+  const mustShow = list(file.mustShow).map((v, i): MustShow => {
+    if (!isRecord(v) || !isText(v.what) || !isText(v.selector) || !isPaint(v.paint))
+      throw new Error(`Entry ${i + 1} in "mustShow" needs a "what", a "selector" and a "paint"`);
+    return { what: v.what, selector: v.selector, paint: v.paint };
+  });
   const byEye = list(file.byEye).map((v, i): ByEye => {
     if (!isRecord(v) || !isText(v.what) || !isText(v.question))
       throw new Error(`Entry ${i + 1} in "byEye" needs a "what" and a "question"`);
@@ -247,7 +277,7 @@ export function readPairs(
     };
   });
   const lines = list(file.pairs);
-  return { lines: lines.length, pairs: lines.flatMap(read), byEye };
+  return { lines: lines.length, pairs: lines.flatMap(read), mustShow, byEye };
 }
 
 /* ---------- Finding what a browser has painted ---------- */
@@ -256,16 +286,25 @@ const same = (a: Rgba, b: Rgba) =>
   // The browser and we round at different moments. That is less than one step of 255.
   [0, 1, 2].every((i) => Math.abs((a[i] ?? 0) - (b[i] ?? 0)) < 1 / 255);
 
-/** A pair on the list that allows this, or nothing. Small text needs an entry for text. Lines may use any entry. */
+/**
+ * A pair on the list that allows this, or nothing. Small text needs an entry for text.
+ * A mark that tells something needs an entry with a limit. Any other mark may use any entry.
+ */
 export function findPairs(
   front: Rgba,
   back: Rgba,
-  kind: 'text' | 'large' | 'mark',
+  kind: 'text' | 'large' | 'telling' | 'mark',
   pairs: readonly Pair[],
   colors: Colors,
 ): readonly Pair[] {
   const allowed: readonly Use[] =
-    kind === 'text' ? ['text'] : kind === 'large' ? ['text', 'large'] : USES;
+    kind === 'text'
+      ? ['text']
+      : kind === 'large'
+        ? ['text', 'large']
+        : kind === 'telling'
+          ? ['text', 'large', 'line']
+          : USES;
   return pairs.filter(
     (p) =>
       allowed.includes(p.use) &&
@@ -273,3 +312,13 @@ export function findPairs(
       same(paintOf(p.back, colors), back),
   );
 }
+
+/**
+ * The lines of the list that no page has shown. One theme isn't enough: in dark, two names can have the same value,
+ * and then a line that nobody uses would pass as the other one.
+ */
+export const unused = (pairs: readonly Pair[], painted: readonly ReadonlySet<string>[]) => [
+  ...new Set(
+    pairs.filter((p) => !p.unseen && !painted.every((t) => t.has(p.line))).map((p) => p.line),
+  ),
+];

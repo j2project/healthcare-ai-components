@@ -78,7 +78,7 @@ function placeFor(anchor: HTMLElement, tip: DOMRect) {
 
 /**
  * The drawn tooltip. It uses the top layer, so nothing can clip it. The pointer can move onto it,
- * and it closes on leaving, on Escape, on a scroll or on a click.
+ * and it closes on leaving, on Escape, on a scroll, on a click, or when another one opens.
  */
 function TipLayer({
   anchor,
@@ -134,28 +134,33 @@ function TipLayer({
   );
 }
 
+/** Closes the tooltip that opened last. There is one at a time, so two never lie on each other. */
+let closeOpenTip: (() => void) | null = null;
+
 /** Shows on hover and keyboard focus. The text is always in the page for screen readers, and drawn only while open. */
 export function useTip(text: string | undefined) {
   const id = useId();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const stay = useCallback(() => clearTimeout(timer.current), []);
-  const show = useCallback(
-    (el: HTMLElement) => {
-      stay();
-      setAnchor(el);
-    },
-    [stay],
-  );
   const hide = useCallback(() => {
     stay();
     setAnchor(null);
   }, [stay]);
+  const show = useCallback(
+    (el: HTMLElement) => {
+      if (closeOpenTip !== hide) closeOpenTip?.();
+      closeOpenTip = hide;
+      stay();
+      setAnchor(el);
+    },
+    [stay, hide],
+  );
   const leave = useCallback(() => {
     stay();
-    timer.current = setTimeout(() => setAnchor(null), LINGER);
-  }, [stay]);
-  useEffect(() => stay, [stay]);
+    timer.current = setTimeout(hide, LINGER);
+  }, [stay, hide]);
+  useEffect(() => hide, [hide]);
   return {
     show,
     hide,

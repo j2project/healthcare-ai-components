@@ -86,7 +86,9 @@ const TYPES: Record<string, { rule: string; css: (v: unknown, read: ReadText) =>
     fontFamily: {
       rule: 'a list of font names',
       css: (v) =>
-        Array.isArray(v) && v.length > 0 && v.every((n) => typeof n === 'string' && n !== '')
+        Array.isArray(v) &&
+        v.length > 0 &&
+        v.every((n) => typeof n === 'string' && n !== '' && !/[{}]/.test(n))
           ? v.map((n: string) => (n.includes(' ') || n === 'Inter' ? `"${n}"` : n)).join(',')
           : null,
     },
@@ -117,8 +119,12 @@ export function checkFormat(source: unknown, file: string): string[] {
     const isToken = '$value' in node;
     for (const key of Object.keys(node)) {
       if (['$type', '$description', '$value'].includes(key)) continue;
-      if (/^\$|[{}.]/.test(key) || isToken)
-        wrong.push(`${file}: ${[...at, key].join('.')} isn’t a name the format allows here`);
+      const full = [...at, key].join('.');
+      if (key.startsWith('$'))
+        wrong.push(`${file}: ${name || 'the file'} has ${key}, and this library doesn’t use it`);
+      else if (isToken) wrong.push(`${file}: ${full} can’t stand below a token`);
+      else if (/[{}.]/.test(key))
+        wrong.push(`${file}: ${full} isn’t a name the format allows here`);
       else walk(node[key], [...at, key], type);
     }
     if (!isToken) return;
@@ -178,12 +184,46 @@ type Resolved = Awaited<ReturnType<typeof resolve>>;
 /** A name that points to a value of another type would be written without a complaint, and mean nothing. */
 function checkTypes({ allTokens }: Resolved) {
   const types = new Map(allTokens.map((t) => [`{${t.path.join('.')}}`, t.$type]));
+  const typeOf = (goal: unknown) => (typeof goal === 'string' ? types.get(goal) : undefined);
   for (const t of allTokens) {
+    const name = t.path.join('.');
     const goal: unknown = t.original.$value;
-    const type = typeof goal === 'string' ? types.get(goal) : undefined;
+    const type = typeOf(goal);
     if (type && type !== t.$type)
-      throw new Error(`${t.path.join('.')} is a ${t.$type ?? ''} and points to a ${type}`);
+      throw new Error(`${name} is a ${t.$type ?? ''} and points to a ${type}`);
+    // A shadow is the only value with a reference inside, and only its color can be one.
+    for (const part of t.$type === 'shadow' ? [goal].flat() : []) {
+      const inside = isRecord(part) ? typeOf(part.color) : undefined;
+      if (inside && inside !== 'color')
+        throw new Error(`${name} needs a color and points to a ${inside}`);
+    }
   }
+}
+
+/** Two places in the source that give the same name in the styles. The second would win without a word. */
+function checkNames({ allTokens }: Resolved) {
+  const known = new Map<string, string>();
+  for (const t of allTokens) {
+    const name = t.path.join('.');
+    const other = known.get(t.name);
+    if (other !== undefined)
+      throw new Error(
+        `${[name, other].sort().join(' and ')} both become --${t.name}. Rename one of them`,
+      );
+    known.set(t.name, name);
+  }
+}
+
+/** The same for the file that is copied as it is. */
+function checkExtra(css: string) {
+  const blocks = css.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g);
+  const known = new Set<string>();
+  for (const [, selector = '', body = ''] of blocks)
+    for (const [, name = ''] of body.matchAll(/(--[\w-]+)\s*:/g)) {
+      const here = `${selector.trim()} ${name}`;
+      if (known.has(here)) throw new Error(`${name} is in extra.css twice, in ${selector.trim()}`);
+      known.add(here);
+    }
 }
 
 const variables = (all: Resolved, keep: (t: TransformedToken) => boolean) =>
@@ -214,10 +254,14 @@ export async function buildTokens(folder: string): Promise<Record<string, string
   const day = await resolve([base, parts, light]);
   const night = await resolve([base, parts, dark]);
   const dense = await resolve([density]);
-  for (const all of [day, night, dense]) checkTypes(all);
+  for (const all of [day, night, dense]) {
+    checkTypes(all);
+    checkNames(all);
+  }
+  checkExtra(extra);
 
   const twice = [...day.allTokens, ...night.allTokens].filter((t) =>
-    new RegExp(`^\\s*--${t.name}:`, 'm').test(extra),
+    new RegExp(`^\\s*--${t.name}\\s*:`, 'm').test(extra),
   );
   if (twice.length > 0)
     throw new Error(`${twice.map((t) => t.name).join(', ')}: in a token file and in extra.css`);

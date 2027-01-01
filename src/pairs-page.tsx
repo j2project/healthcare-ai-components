@@ -9,7 +9,8 @@ import file from '../tokens/pairs.json';
 
 const { pairs, byEye } = readPairs(file, TOKEN_COLORS.light);
 const RESULTS = measure(pairs, TOKEN_COLORS);
-const allHold = RESULTS.every((r) => r.holds);
+const limited = pairs.filter((p) => p.use !== 'decoration');
+const faint = new Set(RESULTS.filter((r) => !r.holds).map((r) => r.pair)).size;
 
 const GROUPS: readonly { use: Use; title: string; lede: string }[] = [
   { use: 'text', title: 'Text', lede: `At least ${LIMITS.text} to 1.` },
@@ -102,12 +103,10 @@ export function Pairs() {
       <header className="hero">
         <h1 tabIndex={-1}>Which colors may meet</h1>
         <p>
-          <strong>{pairs.length} pairs checked,</strong> each in light and dark.{' '}
-          {allHold
-            ? 'Every one holds the limit for its use.'
-            : 'Some are below the limit for their use.'}{' '}
-          A browser opens the pages of this site and stops the release when it finds a pair that
-          isn’t here.
+          <strong>{pairs.length} pairs measured,</strong> each in light and dark. {limited.length}{' '}
+          have a limit{faint === 0 ? ' and hold it' : `, and ${faint} of them miss it`}.{' '}
+          {pairs.length - limited.length} are decoration and have none. A browser opens the pages of
+          this site and stops the release when it finds a pair that isn’t here.
         </p>
         <p>
           This says nothing about a whole page. Contrast is one part of whether people can read it,

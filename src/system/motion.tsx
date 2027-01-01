@@ -248,6 +248,8 @@ function Toast({
   };
   const [pointed, setPointed] = useState(false);
   const [focused, setFocused] = useState(false);
+  /** The person went to another window. The keyboard comes back to the same button, from nowhere. */
+  const away = useRef(false);
   const held = pointed || focused;
   const stays = Boolean(n.undo ?? n.stay);
   const { id } = n;
@@ -270,9 +272,15 @@ function Toast({
       onFocus={(e) => {
         setFocused(true);
         const before = e.relatedTarget;
-        if (before instanceof HTMLElement && !before.closest('.j-toasts')) fromRef.current = before;
+        if (before instanceof HTMLElement) {
+          if (!before.closest('.j-toasts')) fromRef.current = before;
+        } else if (!away.current) fromRef.current = null; // It came from nowhere. An older place would be a surprise.
+        away.current = false;
       }}
-      onBlur={() => setFocused(false)}
+      onBlur={() => {
+        setFocused(false);
+        away.current = !document.hasFocus();
+      }}
     >
       <span className="j-toast__icon">
         <Icon name={n.icon ?? TONE_ICON[tone]} size="s" />

@@ -200,6 +200,49 @@ for (const width of [390, 1280]) {
   });
 }
 
+test('two tooltips are never open at once, and a click on one keeps the keyboard where it is', async ({
+  page,
+}) => {
+  await page.goto('/#/c/button');
+  const tip = page.locator('.j-tip');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Edit').hover();
+  await expect(tip).toHaveText('Opens the text so you can change it');
+  await button('Approve').hover();
+  await expect(tip).toHaveText('Records your approval');
+  await page.mouse.move(2, 2);
+  await expect(tip).toHaveCount(0);
+  await button('Edit').focus();
+  await page.keyboard.press('Shift');
+  await button('Edit').hover();
+  const box = await tip.boundingBox();
+  if (!box) throw new Error('The tooltip has no box');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(tip).toHaveCount(0);
+  await expect(button('Edit')).toBeFocused();
+});
+
+test('a heading that gets the keyboard on a new page has no ring, because nothing there can be pressed', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /AI draft/ }).focus();
+  await page.keyboard.press('Enter');
+  const heading = page.getByRole('heading', { level: 1, name: 'AI draft' });
+  await expect(heading).toBeFocused();
+  expect(
+    await heading.evaluate((h) => [h.matches(':focus-visible'), getComputedStyle(h).outlineStyle]),
+  ).toEqual([true, 'none']);
+});
+
+test('the published script doesn’t point to a source map', async ({ page, request }) => {
+  await page.goto('/');
+  const script = await page.locator('script[type="module"]').getAttribute('src');
+  const text = await (await request.get(script ?? '')).text();
+  expect(text.length).toBeGreaterThan(10_000);
+  expect(text).not.toContain('sourceMappingURL');
+});
+
 test('closing a message by keyboard goes back to where the keyboard was', async ({ page }) => {
   await page.goto('/#/c/notification');
   const ring = page.getByRole('button', { name: 'Problem', exact: true });
