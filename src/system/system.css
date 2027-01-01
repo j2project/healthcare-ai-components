@@ -1107,6 +1107,9 @@ textarea.j-input {
   color: var(--text-inverse);
   font-weight: 600;
 }
+.skip:hover {
+  color: var(--text-inverse);
+}
 .skip:focus {
   inset-block-start: 0.5rem;
 }
