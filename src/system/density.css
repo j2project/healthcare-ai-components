@@ -1,0 +1,15 @@
+/* The compact setting. Generated from tokens/ by scripts/build-tokens.mjs. Do not edit by hand: a check builds it again and compares. */
+/* Import it after system.css, and put data-density="compact" on the html element. Without both, nothing changes. */
+:root[data-density='compact'] {
+  --space-2: 0.375rem;
+  --space-3: 0.5rem;
+  --space-4: 0.75rem;
+  --space-5: 0.875rem;
+  --space-6: 1rem;
+  --space-8: 1.25rem;
+  --space-12: 2rem;
+  --pad-card: 0.75rem;
+  --pad-row: 0.375rem;
+  --pad-main-start: 1rem;
+  --pad-main-end: 2rem;
+}

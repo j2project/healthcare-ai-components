@@ -1,0 +1,73 @@
+{
+  "surface": {
+    "$type": "color",
+    "$description": "What things lie on, from the page up to a dialog",
+    "base": { "$value": "{p.navy.950}" },
+    "raised": { "$value": "{p.navy.900}" },
+    "overlay": { "$value": "{p.navy.850}" },
+    "muted": { "$value": "{p.navy.800}" },
+    "sunken": { "$value": "{p.navy.975}" },
+    "inverse": { "$value": "{p.mist.50}" },
+    "scrim": { "$value": "{p.glow.3}" },
+    "chapter": { "$value": "{p.navy.975}" }
+  },
+  "text": {
+    "$type": "color",
+    "$description": "Words, from the loudest to the quietest",
+    "primary": { "$value": "{p.mist.50}" },
+    "secondary": { "$value": "{p.steel.300}" },
+    "muted": { "$value": "{p.steel.500}" },
+    "inverse": { "$value": "{p.navy.950}" },
+    "on-chapter": { "$value": "{p.mist.50}" },
+    "on-chapter-muted": { "$value": "{p.steel.300}" }
+  },
+  "link-on-chapter": { "$type": "color", "$value": "{p.teal.400}" },
+  "border": {
+    "$type": "color",
+    "$description": "subtle and decorative only decorate. structural carries a meaning, such as the edge of a field",
+    "subtle": { "$value": "{p.navy.750}" },
+    "decorative": { "$value": "{p.steel.700}" },
+    "structural": { "$value": "{p.steel.550}" },
+    "chapter": { "$value": "{p.navy.750}" }
+  },
+  "interactive": {
+    "$type": "color",
+    "$description": "Links, main actions of the website, and the ring around what has the keyboard",
+    "default": { "$value": "{p.teal.400}" },
+    "hover": { "$value": "{p.teal.300}" },
+    "active": { "$value": "{p.teal.450}" },
+    "on": { "$value": "{p.navy.950}" },
+    "focus": { "$value": "{p.amber.400}" },
+    "focus-on-chapter": { "$value": "{p.amber.400}" },
+    "disabled": { "$value": "{p.navy.800}" },
+    "disabled-text": { "$value": "{p.steel.600}" }
+  },
+  "link": { "$type": "color", "$value": "{p.teal.400}" },
+  "link-hover": { "$type": "color", "$value": "{p.teal.300}" },
+  "evidence": {
+    "$type": "color",
+    "$description": "Teal means the evidence is there, and nothing else. Amber asks for a closer look, indigo is a person, violet grey is over",
+    "confirmed": { "$value": "{p.teal.400}" },
+    "confirmed-bg": { "$value": "{p.teal-tint.d}" },
+    "provisional": { "$value": "{p.amber.400}" },
+    "provisional-bg": { "$value": "{p.amber-tint.d}" },
+    "framework": { "$value": "{p.periwinkle.300}" },
+    "framework-bg": { "$value": "{p.periwinkle-tint.d}" },
+    "superseded": { "$value": "{p.violet-grey.400}" },
+    "superseded-bg": { "$value": "{p.violet-grey-tint.d}" }
+  },
+  "status": {
+    "$type": "color",
+    "$description": "Rose: wrong, urgent or stopped",
+    "alert": { "$value": "{p.rose.300}" },
+    "alert-bg": { "$value": "{p.rose-tint.d}" },
+    "live": { "$value": "{p.teal.400}" }
+  },
+  "accent-line": { "$type": "color", "$value": "{p.teal.600}" },
+  "shadow": {
+    "$type": "shadow",
+    "rest": { "$value": { "color": "{p.glow.1}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } },
+    "lift": { "$value": [{ "color": "{p.glow.1}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }, { "color": "{p.glow.2}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 12, "unit": "px" }, "blur": { "value": 28, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }] },
+    "overlay": { "$value": [{ "color": "{p.glow.2}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 24, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }, { "color": "{p.glow.2}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 32, "unit": "px" }, "blur": { "value": 64, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }] }
+  }
+}

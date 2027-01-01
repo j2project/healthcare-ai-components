@@ -1,0 +1,21 @@
+{
+  "space": {
+    "$type": "dimension",
+    "$description": "The space between things. Nothing here changes the size of a target or of text",
+    "2": { "$value": { "value": 0.375, "unit": "rem" } },
+    "3": { "$value": { "value": 0.5, "unit": "rem" } },
+    "4": { "$value": { "value": 0.75, "unit": "rem" } },
+    "5": { "$value": { "value": 0.875, "unit": "rem" } },
+    "6": { "$value": { "value": 1, "unit": "rem" } },
+    "8": { "$value": { "value": 1.25, "unit": "rem" } },
+    "12": { "$value": { "value": 2, "unit": "rem" } }
+  },
+  "pad": {
+    "$type": "dimension",
+    "$description": "Spaces inside a part. Without this file, system.css uses the value that stands beside each name",
+    "card": { "$value": { "value": 0.75, "unit": "rem" } },
+    "row": { "$value": { "value": 0.375, "unit": "rem" } },
+    "main-start": { "$value": { "value": 1, "unit": "rem" } },
+    "main-end": { "$value": { "value": 2, "unit": "rem" } }
+  }
+}

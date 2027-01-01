@@ -17,12 +17,12 @@ const put = (f, text) => {
 };
 
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-const scripts = Object.fromEntries(
-  Object.entries(pkg.scripts).filter(([k]) => !k.includes('storybook')),
-);
-const devDependencies = Object.fromEntries(
-  Object.entries(pkg.devDependencies).filter(([k]) => !k.includes('storybook')),
-);
+// What only the library needs: Storybook, and the tools that make and check the tokens.
+const LIBRARY_ONLY = /storybook|^tokens|^pairs$|^style-dictionary$/;
+const forApps = (list) =>
+  Object.fromEntries(Object.entries(list).filter(([k]) => !LIBRARY_ONLY.test(k)));
+const scripts = forApps(pkg.scripts);
+const devDependencies = forApps(pkg.devDependencies);
 put(
   'package.json',
   `${JSON.stringify({ ...pkg, name: slug, version: '0.1.0', description, scripts: { ...scripts, preview: `vite preview --port ${port}` }, devDependencies }, null, 2)}\n`,

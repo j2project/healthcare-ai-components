@@ -1,0 +1,69 @@
+/* What the Design Tokens format can’t say: sizes that grow with the screen, sizes in em and ch, a spring curve,
+   drawings inside the styles, and the color scheme of each theme. 29 values, kept by hand.
+   Below them are the 30 names that point to one of these values. They stand here too, because a token file
+   can only point to something that another token file holds. The build copies this file as it is. */
+:root {
+  --p-space-fluid-section: clamp(3.5rem,2.2rem + 5.5vw,7.5rem);
+  --p-space-fluid-gutter: clamp(1.125rem,0.6rem + 2.4vw,2.5rem);
+  --p-step--2: clamp(0.75rem,0.74rem + 0.05vw,0.8125rem);
+  --p-step--1: clamp(0.8125rem,0.79rem + 0.1vw,0.875rem);
+  --p-step-0: clamp(1rem,0.96rem + 0.18vw,1.125rem);
+  --p-step-1: clamp(1.125rem,1.05rem + 0.34vw,1.375rem);
+  --p-step-2: clamp(1.375rem,1.22rem + 0.7vw,1.875rem);
+  --p-step-3: clamp(1.625rem,1.3rem + 1.5vw,2.625rem);
+  --p-step-4: clamp(2rem,1.35rem + 2.9vw,3.75rem);
+  --p-step-5: clamp(2.5rem,1.35rem + 5.1vw,5.5rem);
+  --p-ease-spring: linear(0,0.009,0.035 2.1%,0.141 4.4%,0.723 12.9%,0.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,0.991,0.977 51%,0.974 53.8%,0.975 57.1%,0.997 69.8%,1.003 76.9%,1);
+  --p-glyph-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.6l3.2 3.2L13 4.6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --p-glyph-half: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.6' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 2.4a5.6 5.6 0 0 1 0 11.2z'/%3E%3C/svg%3E");
+  --p-glyph-diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.6l6.4 6.4L8 14.4 1.6 8z' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --p-glyph-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.6' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M4 12L12 4' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E");
+  --p-glyph-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --p-glyph-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3h7v7M13 3L4 12' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --tracking-display: -0.035em;
+  --tracking-h1: -0.03em;
+  --tracking-heading: -0.02em;
+  --tracking-label: 0.09em;
+  --measure: 54ch;
+  --measure-lede: 48ch;
+  --measure-narrow: 40ch;
+  --measure-head: 18ch;
+  --space-card: clamp(1.25rem,1rem + 1vw,2rem);
+  --drawer-width: min(28rem,100vw);
+  color-scheme: light;
+
+  --step--2: var(--p-step--2);
+  --step--1: var(--p-step--1);
+  --step-0: var(--p-step-0);
+  --step-1: var(--p-step-1);
+  --step-2: var(--p-step-2);
+  --step-3: var(--p-step-3);
+  --step-4: var(--p-step-4);
+  --step-5: var(--p-step-5);
+  --type-display: var(--step-5);
+  --type-h1: var(--step-4);
+  --type-h2: var(--step-3);
+  --type-h2-sub: var(--step-2);
+  --type-h3: var(--step-1);
+  --type-h4: var(--step-0);
+  --type-lede: var(--step-1);
+  --type-body: var(--step-0);
+  --type-small: var(--step--1);
+  --type-caption: var(--step--1);
+  --type-label: var(--step--1);
+  --type-micro: var(--step--2);
+  --space-section: var(--p-space-fluid-section);
+  --gutter: var(--p-space-fluid-gutter);
+  --ease-spring: var(--p-ease-spring);
+  --glyph-confirmed: var(--p-glyph-check);
+  --glyph-provisional: var(--p-glyph-half);
+  --glyph-framework: var(--p-glyph-diamond);
+  --glyph-superseded: var(--p-glyph-strike);
+  --glyph-arrow: var(--p-glyph-arrow);
+  --glyph-external: var(--p-glyph-out);
+  --card-pad: var(--space-card);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}

@@ -1,0 +1,52 @@
+{
+  "btn": {
+    "bg": { "$type": "color", "$value": "{interactive.default}" },
+    "text": { "$type": "color", "$value": "{interactive.on}" },
+    "bg-hover": { "$type": "color", "$value": "{interactive.hover}" },
+    "text-hover": { "$type": "color", "$value": "{interactive.on}" },
+    "bg-active": { "$type": "color", "$value": "{interactive.active}" },
+    "radius": { "$type": "dimension", "$value": "{radius.control}" }
+  },
+  "card": {
+    "bg": { "$type": "color", "$value": "{surface.raised}" },
+    "border": { "$type": "color", "$value": "{border.subtle}" },
+    "radius": { "$type": "dimension", "$value": "{radius.card}" }
+  },
+  "badge": {
+    "$type": "color",
+    "confirmed-fg": { "$value": "{evidence.confirmed}" },
+    "confirmed-bg": { "$value": "{evidence.confirmed-bg}" },
+    "provisional-fg": { "$value": "{evidence.provisional}" },
+    "provisional-bg": { "$value": "{evidence.provisional-bg}" },
+    "framework-fg": { "$value": "{evidence.framework}" },
+    "framework-bg": { "$value": "{evidence.framework-bg}" },
+    "superseded-fg": { "$value": "{evidence.superseded}" },
+    "superseded-bg": { "$value": "{evidence.superseded-bg}" }
+  },
+  "header": {
+    "bg": { "$type": "color", "$value": "{surface.base}" }
+  },
+  "footer": {
+    "$type": "color",
+    "bg": { "$value": "{surface.chapter}" },
+    "text": { "$value": "{text.on-chapter}" },
+    "text-muted": { "$value": "{text.on-chapter-muted}" }
+  },
+  "drawer": {
+    "bg": { "$type": "color", "$value": "{surface.overlay}" }
+  },
+  "chat": {
+    "$type": "color",
+    "bg": { "$value": "{surface.raised}" },
+    "user-bg": { "$value": "{surface.muted}" },
+    "answer-border": { "$value": "{evidence.confirmed}" }
+  },
+  "fig": {
+    "$type": "color",
+    "stroke": { "$value": "{border.structural}" },
+    "fill": { "$value": "{surface.raised}" },
+    "soft": { "$value": "{border.decorative}" }
+  },
+  "focus-ring": { "$type": "color", "$value": "{interactive.focus}" },
+  "focus-ring-chapter": { "$type": "color", "$value": "{interactive.focus-on-chapter}" }
+}
